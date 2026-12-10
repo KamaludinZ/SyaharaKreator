@@ -6,6 +6,7 @@ use App\Enums\ActiveStatus;
 use App\Enums\PublishStatus;
 use App\Enums\UserRole;
 use App\Models\AffiliateProgram;
+use App\Models\Article;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -51,6 +52,21 @@ class DemoSeeder extends Seeder
                     'affiliate_url' => 'https://shopee.co.id/', 'status' => ActiveStatus::Active,
                 ]);
             }
+
+            $article = Article::firstOrCreate(['slug' => "panduan-$slug-contoh"], [
+                'title' => "[CONTOH] Panduan Memilih $name",
+                'type' => 'guide',
+                'category_id' => $category->id,
+                'author_id' => User::where('email', 'owner@example.test')->value('id'),
+                'excerpt' => 'Artikel contoh untuk uji tampilan. Bukan konten asli.',
+                'body' => "## Apa yang perlu diperhatikan\n\nIni artikel **contoh**. Isi asli ditulis dan diperiksa manusia.\n\n- Poin pertama\n- Poin kedua\n\nLihat juga [kategori $name](/kategori/$slug).",
+                'status' => 'published',
+                'published_at' => now()->subDay(),
+            ]);
+            $article->products()->syncWithoutDetaching(
+                Product::where('category_id', $category->id)->pluck('id')
+                    ->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all()
+            );
         }
     }
 }

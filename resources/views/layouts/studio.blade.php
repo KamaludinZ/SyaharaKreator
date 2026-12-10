@@ -11,13 +11,16 @@
 <body class="min-h-screen bg-surface text-slate-800 antialiased" x-data="{ nav: false }">
     @php
         $menu = [
-            ['Overview', 'studio.dashboard', null],
-            ['Produk', 'studio.products.index', 'manage-catalog'],
-            ['Kategori', 'studio.categories', 'manage-catalog'],
-            ['Brand', 'studio.brands', 'manage-catalog'],
-            ['Program Affiliate', 'studio.programs', 'manage-catalog'],
+            // [label, route, hak akses, pola route aktif]
+            ['Overview', 'studio.dashboard', null, 'studio.dashboard'],
+            ['Artikel', 'studio.articles.index', 'manage-content', 'studio.articles.*'],
+            ['Media Library', 'studio.media', 'manage-content', 'studio.media'],
+            ['Produk', 'studio.products.index', 'manage-catalog', 'studio.products.*'],
+            ['Kategori', 'studio.categories', 'manage-catalog', 'studio.categories'],
+            ['Brand', 'studio.brands', 'manage-catalog', 'studio.brands'],
+            ['Program Affiliate', 'studio.programs', 'manage-catalog', 'studio.programs'],
         ];
-        $soon = ['Research Center', 'Konten & Artikel', 'AI Creator Studio', 'SEO Manager', 'Analytics', 'Media Library', 'Pengaturan'];
+        $soon = ['Research Center', 'AI Creator Studio', 'Analytics', 'Pengaturan'];
     @endphp
 
     <div class="flex min-h-screen">
@@ -27,10 +30,10 @@
                 <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-green text-sm">SK</span> Syahara Studio
             </div>
             <nav class="space-y-1 px-3 text-sm" aria-label="Menu Studio">
-                @foreach ($menu as [$label, $route, $ability])
+                @foreach ($menu as [$label, $route, $ability, $pattern])
                     @if (! $ability || auth()->user()->can($ability))
                         <a href="{{ route($route) }}" wire:navigate
-                            @class(['block rounded-lg px-3 py-2', 'bg-white/15 font-semibold text-white' => request()->routeIs($route.'*'), 'hover:bg-white/10' => ! request()->routeIs($route.'*')])>
+                            @class(['block rounded-lg px-3 py-2', 'bg-white/15 font-semibold text-white' => request()->routeIs($pattern), 'hover:bg-white/10' => ! request()->routeIs($pattern)])>
                             {{ $label }}
                         </a>
                     @endif

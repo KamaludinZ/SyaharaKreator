@@ -7,6 +7,13 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(function () {
     Route::livewire('/', Studio\Dashboard::class)->name('dashboard');
 
+    Route::middleware('can:manage-content')->group(function () {
+        Route::livewire('/artikel', Studio\Articles\Index::class)->name('articles.index');
+        Route::livewire('/artikel/baru', Studio\Articles\Form::class)->name('articles.create');
+        Route::livewire('/artikel/{article}/edit', Studio\Articles\Form::class)->name('articles.edit');
+        Route::livewire('/media', Studio\MediaLibrary::class)->name('media');
+    });
+
     Route::middleware('can:manage-catalog')->group(function () {
         Route::livewire('/kategori', Studio\Categories::class)->name('categories');
         Route::livewire('/brand', Studio\Brands::class)->name('brands');

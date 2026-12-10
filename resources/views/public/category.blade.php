@@ -20,6 +20,14 @@
             <p class="mt-2 max-w-2xl text-slate-600">{{ $category->description }}</p>
         @endif
 
+        @if ($articles->isNotEmpty())
+            <h2 class="mt-10 text-xl font-bold text-navy">Panduan {{ $category->name }}</h2>
+            <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($articles as $article)<x-article-card :article="$article" />@endforeach
+            </div>
+            <h2 class="mt-10 text-xl font-bold text-navy">Produk</h2>
+        @endif
+
         @if ($products->isEmpty())
             <p class="mt-8 text-slate-500">Belum ada produk di kategori ini.</p>
         @else

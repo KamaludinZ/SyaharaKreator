@@ -43,6 +43,7 @@
             </a>
             <nav class="hidden items-center gap-6 text-sm font-medium md:flex" aria-label="Navigasi utama">
                 <a href="{{ route('home') }}" class="hover:text-navy">Beranda</a>
+                <a href="{{ route('article.index') }}" class="hover:text-navy">Panduan</a>
                 <a href="{{ route('home') }}#rekomendasi" class="hover:text-navy">Rekomendasi</a>
                 <a href="{{ route('home') }}#kategori" class="hover:text-navy">Kategori</a>
                 <a href="{{ route('about') }}" class="hover:text-navy">Tentang</a>
@@ -53,6 +54,7 @@
         </div>
         <nav x-show="open" x-cloak class="border-t border-slate-100 px-4 py-2 md:hidden" aria-label="Navigasi seluler">
             <a href="{{ route('home') }}" class="block py-2">Beranda</a>
+            <a href="{{ route('article.index') }}" class="block py-2">Panduan</a>
             <a href="{{ route('home') }}#rekomendasi" class="block py-2">Rekomendasi</a>
             <a href="{{ route('home') }}#kategori" class="block py-2">Kategori</a>
             <a href="{{ route('about') }}" class="block py-2">Tentang</a>

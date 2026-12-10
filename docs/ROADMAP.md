@@ -6,8 +6,8 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 |---|---|---|
 | 0 — Foundation | Repo, dokumentasi, Laravel, Docker, database, login, CI | ✅ Selesai (PR pertama) |
 | 1 — Public Website | Beranda, navigasi, kategori, listing/detail produk, responsive | ✅ Dasar selesai |
-| 2 — CMS & SEO | Editor artikel, versi artikel, media library, metadata, schema, internal link | ⏳ Berikutnya |
-| 3 — Affiliate | Program, link manager, redirect aman, click tracking | 🟡 Sebagian (program, link, redirect, klik sudah ada; relasi artikel–produk menunggu Sprint 2) |
+| 2 — CMS & SEO | Editor artikel, versi artikel, media library, metadata, schema, internal link | ✅ Selesai (PR kedua) |
+| 3 — Affiliate | Program, link manager, redirect aman, click tracking | 🟡 Hampir selesai (program, link, redirect, klik, relasi artikel–produk sudah ada) |
 | 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ⏳ Provider: Claude + OpenAI |
 | 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ⏳ |
 | 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ⏳ |
@@ -22,6 +22,21 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - `/go/{id}`: redirect affiliate yang aman + pencatatan klik (klik tim internal tidak dihitung).
 - Log aktivitas untuk setiap perubahan di Studio.
 - Docker (Nginx + PHP-FPM), `compose.yaml` (app, worker, scheduler, PostgreSQL, Redis), CI GitHub Actions.
+
+## Yang dibangun di Sprint 2 (PR kedua)
+
+- **Artikel** di Studio (`/studio/artikel`): editor Markdown dengan pratinjau, jenis konten (pilar, panduan, perbandingan,
+  rekomendasi, ulasan), kategori, tag, gambar sampul, produk terkait.
+- **Alur persetujuan**: Draf → Ajukan review → **Disetujui & diterbitkan oleh owner/admin** (bisa dijadwalkan, WIB) → Arsip.
+  Editor tidak bisa menerbitkan atau mengubah artikel yang sudah terbit. Tidak ada publikasi otomatis.
+- **Riwayat versi**: setiap perubahan judul/isi tersimpan; versi lama bisa dimuat kembali.
+- **SEO**: meta title/description, focus keyword, canonical, noindex, checklist on-page SEO, schema `Article` + breadcrumb,
+  sitemap otomatis berisi artikel yang terbit.
+- **Redirect 301 otomatis** bila slug artikel yang sudah tayang diubah (tidak ada link yang putus).
+- **Media Library** (`/studio/media`): unggah gambar JPG/PNG/WebP/GIF maks 5 MB (SVG ditolak demi keamanan), alt text,
+  gambar yang dipakai sampul tidak bisa dihapus.
+- Website: halaman `/artikel`, halaman artikel (disclosure affiliate otomatis bila ada produk ber-link), "Baca juga",
+  artikel terbaru di beranda dan di halaman kategori.
 
 ## Hasil code review PR pertama (10 Des 2026)
 

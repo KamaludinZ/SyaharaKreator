@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Response;
@@ -18,7 +19,11 @@ class SeoController extends Controller
         )->merge(
             Product::published()->get()->map(fn ($p) => ['loc' => route('product.show', $p->slug), 'lastmod' => $p->updated_at])
         )->merge(
-            collect(['about', 'contact', 'privacy', 'disclaimer', 'terms'])->map(fn ($r) => ['loc' => route($r), 'lastmod' => null])
+            Article::live()->whereDoesntHave('seo', fn ($q) => $q->where('noindex', true))
+                ->where(fn ($q) => $q->whereDoesntHave('seo')->orWhereHas('seo', fn ($s) => $s->whereNull('canonical_url')))
+                ->get()->map(fn ($a) => ['loc' => route('article.show', $a->slug), 'lastmod' => $a->updated_at])
+        )->merge(
+            collect(['article.index', 'about', 'contact', 'privacy', 'disclaimer', 'terms'])->map(fn ($r) => ['loc' => route($r), 'lastmod' => null])
         );
 
         return response()->view('public.sitemap', ['urls' => $urls])
