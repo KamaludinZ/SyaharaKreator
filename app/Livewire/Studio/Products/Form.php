@@ -15,6 +15,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductSource;
+use App\Modules\Affiliate\AffiliateLinkActivator;
 use App\Modules\Affiliate\AffiliateUrlGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -226,19 +227,18 @@ class Form extends Component
         $this->reset(['link_label', 'link_url']);
     }
 
-    public function toggleLink(string $id): void
+    public function toggleLink(string $id, AffiliateLinkActivator $activator): void
     {
-        $link = AffiliateLink::where('product_id', $this->product?->id)->findOrFail($id);
-        $link->update([
-            'status' => $link->status === ActiveStatus::Active ? ActiveStatus::Inactive : ActiveStatus::Active,
-            'checked_at' => now(),
-        ]);
-        ActivityLog::record('affiliate_link.status', $link);
+        $link = AffiliateLink::with('program')->where('product_id', $this->product?->id)->findOrFail($id);
+
+        if ($error = $activator->toggle($link)) {
+            $this->notify($error, 'error');
+        }
     }
 
     public function render()
     {
-        $this->product?->load(['prices', 'sources', 'affiliateLinks' => fn ($q) => $q->with('program')->withCount('clicks')]);
+        $this->product?->load(['prices', 'sources', 'affiliateLinks' => fn ($q) => $q->with('program')->withCount(['clicks' => fn ($c) => $c->where('clicked_at', '>=', now()->subDays(30))])]);
 
         return view('livewire.studio.products.form', [
             'categories' => Category::ordered()->get(),

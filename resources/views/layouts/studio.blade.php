@@ -18,6 +18,7 @@
             ['Produk', 'studio.products.index', 'manage-catalog', 'studio.products.*'],
             ['Kategori', 'studio.categories', 'manage-catalog', 'studio.categories'],
             ['Brand', 'studio.brands', 'manage-catalog', 'studio.brands'],
+            ['Kelola Affiliate', 'studio.affiliate', 'manage-catalog', 'studio.affiliate'],
             ['Program Affiliate', 'studio.programs', 'manage-catalog', 'studio.programs'],
         ];
         $soon = ['Research Center', 'AI Creator Studio', 'Analytics', 'Pengaturan'];
