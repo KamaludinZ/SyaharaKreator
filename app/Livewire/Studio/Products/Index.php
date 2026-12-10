@@ -3,6 +3,7 @@
 namespace App\Livewire\Studio\Products;
 
 use App\Enums\PublishStatus;
+use App\Livewire\Concerns\RequiresCatalogAccess;
 use App\Models\Category;
 use App\Models\Product;
 use Livewire\Attributes\Layout;
@@ -15,7 +16,7 @@ use Livewire\WithPagination;
 #[Title('Produk')]
 class Index extends Component
 {
-    use WithPagination;
+    use RequiresCatalogAccess, WithPagination;
 
     #[Url]
     public string $search = '';
@@ -36,7 +37,11 @@ class Index extends Component
         $products = Product::query()
             ->with(['category', 'brand', 'latestPrice'])
             ->withCount('affiliateLinks')
-            ->when($this->search !== '', fn ($q) => $q->where('name', 'like', '%'.$this->search.'%'))
+            ->when(trim($this->search) !== '', fn ($q) => $q->whereLike(
+                'name',
+                '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($this->search)).'%',
+                caseSensitive: false,
+            ))
             ->when(PublishStatus::tryFrom($this->status), fn ($q, $s) => $q->where('status', $s))
             ->when($this->category !== '', fn ($q) => $q->where('category_id', $this->category))
             ->latest('updated_at')

@@ -1,4 +1,5 @@
 <div class="grid gap-6 xl:grid-cols-3">
+    <x-studio-notice :message="$notice" :type="$noticeType" />
     <form wire:submit="save" class="card space-y-4 xl:col-span-2">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-navy">Data produk</h2>
@@ -130,7 +131,7 @@
                 <ul class="space-y-1 text-sm">
                     @forelse ($product->prices as $price)
                         <li class="flex justify-between gap-2" wire:key="price-{{ $price->id }}">
-                            <span><strong>{{ $price->formatted() }}</strong> <span class="text-xs text-slate-500">{{ $price->checked_at->format('d/m/Y') }} · {{ $price->source }}</span></span>
+                            <span><strong>{{ $price->formatted() }}</strong> <span class="text-xs text-slate-500">{{ $price->checked_at->timezone(config('syahara.timezone'))->format('d/m/Y') }} · {{ $price->source }}</span></span>
                             <button wire:click="removePrice('{{ $price->id }}')" wire:confirm="Hapus catatan harga ini?" class="text-xs text-red-600">hapus</button>
                         </li>
                     @empty

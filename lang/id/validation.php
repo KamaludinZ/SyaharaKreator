@@ -7,6 +7,7 @@ return [
     'before_or_equal' => ':Attribute tidak boleh setelah :date.',
     'boolean' => ':Attribute harus bernilai ya atau tidak.',
     'date' => ':Attribute bukan tanggal yang valid.',
+    'date_format' => ':Attribute harus berformat :format.',
     'email' => ':Attribute harus berupa alamat email yang valid.',
     'enum' => ':Attribute yang dipilih tidak valid.',
     'exists' => ':Attribute yang dipilih tidak ditemukan.',

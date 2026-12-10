@@ -5,6 +5,8 @@ namespace App\Livewire\Studio\Products;
 use App\Enums\ActiveStatus;
 use App\Enums\PublishStatus;
 use App\Enums\SourceType;
+use App\Livewire\Concerns\HasNotice;
+use App\Livewire\Concerns\RequiresCatalogAccess;
 use App\Models\ActivityLog;
 use App\Models\AffiliateLink;
 use App\Models\AffiliateProgram;
@@ -14,6 +16,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductSource;
 use App\Modules\Affiliate\AffiliateUrlGuard;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -23,6 +26,8 @@ use Livewire\Component;
 #[Layout('layouts.studio')]
 class Form extends Component
 {
+    use HasNotice, RequiresCatalogAccess;
+
     public ?Product $product = null;
 
     // Data utama
@@ -77,7 +82,7 @@ class Form extends Component
                 ->map(fn ($a) => ['name' => $a->attribute_name, 'value' => $a->attribute_value])->all();
         }
 
-        $this->price_checked_at = now()->format('Y-m-d');
+        $this->price_checked_at = now(config('syahara.timezone'))->toDateString();
         $this->link_program_id = AffiliateProgram::where('status', ActiveStatus::Active)->value('id');
     }
 
@@ -136,11 +141,14 @@ class Form extends Component
         });
 
         ActivityLog::record($isNew ? 'product.created' : 'product.updated', $this->product);
-        session()->flash('status', 'Produk disimpan.');
 
         if ($isNew) {
+            session()->flash('status', 'Produk disimpan. Sekarang tambahkan harga, sumber, dan link affiliate.');
+
             return $this->redirectRoute('studio.products.edit', $this->product, navigate: true);
         }
+
+        $this->notify('Produk disimpan.');
     }
 
     public function addPrice(): void
@@ -150,14 +158,15 @@ class Form extends Component
         $data = $this->validate([
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'price_source' => ['required', 'string', 'max:255'],
-            'price_checked_at' => ['required', 'date', 'before_or_equal:today'],
+            'price_checked_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now(config('syahara.timezone'))->toDateString()],
         ], attributes: ['price' => 'harga', 'price_source' => 'sumber harga', 'price_checked_at' => 'tanggal cek']);
 
         $price = $this->product->prices()->create([
             'price' => $data['price'],
             'currency' => 'IDR',
             'source' => $data['price_source'],
-            'checked_at' => $data['price_checked_at'],
+            // Tanggal cek dicatat sebagai tengah hari WIB, lalu disimpan dalam UTC.
+            'checked_at' => Carbon::parse($data['price_checked_at'].' 12:00', config('syahara.timezone'))->utc(),
         ]);
         ActivityLog::record('product.price_added', $price);
         $this->reset(['price', 'price_source']);

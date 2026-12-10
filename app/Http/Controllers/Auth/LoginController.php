@@ -26,7 +26,8 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $key = Str::lower($credentials['email']).'|'.$request->ip();
+        $credentials['email'] = Str::lower(trim($credentials['email']));
+        $key = $credentials['email'].'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages([

@@ -1,3 +1,4 @@
+@php($category = $product->publicCategory())
 <x-layouts.public :title="$product->name" :description="$product->summary ?: 'Informasi dan spesifikasi '.$product->name.'.'"
     :canonical="route('product.show', $product->slug)" og-type="product" :og-image="$product->image_url">
     <x-slot:head>
@@ -6,8 +7,8 @@
             '@type' => 'BreadcrumbList',
             'itemListElement' => array_values(array_filter([
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('home')],
-                $product->category ? ['@type' => 'ListItem', 'position' => 2, 'name' => $product->category->name, 'item' => route('category.show', $product->category->slug)] : null,
-                ['@type' => 'ListItem', 'position' => $product->category ? 3 : 2, 'name' => $product->name, 'item' => route('product.show', $product->slug)],
+                $category ? ['@type' => 'ListItem', 'position' => 2, 'name' => $category->name, 'item' => route('category.show', $category->slug)] : null,
+                ['@type' => 'ListItem', 'position' => $category ? 3 : 2, 'name' => $product->name, 'item' => route('product.show', $product->slug)],
             ])),
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     </x-slot:head>
@@ -15,8 +16,8 @@
     <div class="mx-auto max-w-6xl px-4 py-10">
         <nav class="text-sm text-slate-500" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:underline">Beranda</a>
-            @if ($product->category)
-                / <a href="{{ route('category.show', $product->category->slug) }}" class="hover:underline">{{ $product->category->name }}</a>
+            @if ($category)
+                / <a href="{{ route('category.show', $category->slug) }}" class="hover:underline">{{ $category->name }}</a>
             @endif
             / <span>{{ $product->name }}</span>
         </nav>
@@ -43,15 +44,15 @@
                     <div class="mt-6 rounded-xl bg-surface p-4">
                         <p class="text-2xl font-bold text-navy">{{ $product->latestPrice->formatted() }}</p>
                         <p class="mt-1 text-xs text-slate-500">
-                            Harga dicek {{ $product->latestPrice->checked_at->translatedFormat('j F Y') }}
+                            Harga dicek {{ $product->latestPrice->checked_at->timezone(config('syahara.timezone'))->translatedFormat('j F Y') }}
                             dari {{ $product->latestPrice->source }}. Harga dapat berubah.
                         </p>
                     </div>
                 @endif
 
-                @if ($product->activeAffiliateLinks->isNotEmpty())
+                @if ($links->isNotEmpty())
                     <div class="mt-6 space-y-3">
-                        @foreach ($product->activeAffiliateLinks as $link)
+                        @foreach ($links as $link)
                             <a href="{{ route('affiliate.go', $link) }}" rel="sponsored nofollow noopener" target="_blank" class="btn-orange w-full py-3 text-base">
                                 {{ $link->label ?: 'Lihat di '.$link->program->name }}
                             </a>

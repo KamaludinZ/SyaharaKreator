@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Studio;
 
+use App\Livewire\Concerns\HasNotice;
+use App\Livewire\Concerns\RequiresCatalogAccess;
 use App\Models\ActivityLog;
 use App\Models\Brand;
 use Illuminate\Support\Str;
@@ -14,6 +16,8 @@ use Livewire\Component;
 #[Title('Brand')]
 class Brands extends Component
 {
+    use HasNotice, RequiresCatalogAccess;
+
     public ?string $editingId = null;
 
     public string $name = '';
@@ -57,7 +61,7 @@ class Brands extends Component
         $brand = Brand::updateOrCreate(['id' => $this->editingId], $data);
         ActivityLog::record($this->editingId ? 'brand.updated' : 'brand.created', $brand);
 
-        session()->flash('status', 'Brand "'.$brand->name.'" disimpan.');
+        $this->notify('Brand "'.$brand->name.'" disimpan.');
         $this->cancel();
     }
 
@@ -66,7 +70,7 @@ class Brands extends Component
         $brand = Brand::withCount('products')->findOrFail($id);
 
         if ($brand->products_count > 0) {
-            session()->flash('error', 'Brand masih dipakai oleh '.$brand->products_count.' produk, jadi tidak dihapus.');
+            $this->notify('Brand masih dipakai oleh '.$brand->products_count.' produk, jadi tidak dihapus.', 'error');
 
             return;
         }

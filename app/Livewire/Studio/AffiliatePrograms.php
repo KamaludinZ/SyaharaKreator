@@ -3,8 +3,11 @@
 namespace App\Livewire\Studio;
 
 use App\Enums\ActiveStatus;
+use App\Livewire\Concerns\HasNotice;
+use App\Livewire\Concerns\RequiresCatalogAccess;
 use App\Models\ActivityLog;
 use App\Models\AffiliateProgram;
+use App\Modules\Affiliate\AffiliateUrlGuard;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -15,6 +18,8 @@ use Livewire\Component;
 #[Title('Program Affiliate')]
 class AffiliatePrograms extends Component
 {
+    use HasNotice, RequiresCatalogAccess;
+
     public ?string $editingId = null;
 
     public string $name = '';
@@ -43,7 +48,7 @@ class AffiliatePrograms extends Component
         $this->resetValidation();
     }
 
-    public function save(): void
+    public function save(AffiliateUrlGuard $guard): void
     {
         $data = $this->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -60,7 +65,19 @@ class AffiliatePrograms extends Component
         $program = AffiliateProgram::updateOrCreate(['id' => $this->editingId], $data);
         ActivityLog::record($this->editingId ? 'program.updated' : 'program.created', $program);
 
-        session()->flash('status', 'Program "'.$program->name.'" disimpan.');
+        // Link lama yang domainnya tidak lagi diizinkan langsung dinonaktifkan,
+        // supaya website tidak menampilkan tombol beli yang berujung 404.
+        $disabled = 0;
+        foreach ($program->links()->where('status', ActiveStatus::Active)->get() as $link) {
+            if (! $guard->isAllowed($link->affiliate_url, $program)) {
+                $link->update(['status' => ActiveStatus::Inactive]);
+                ActivityLog::record('affiliate_link.auto_disabled', $link);
+                $disabled++;
+            }
+        }
+
+        $this->notify('Program "'.$program->name.'" disimpan.'
+            .($disabled ? " $disabled link dinonaktifkan karena domainnya tidak lagi diizinkan." : ''));
         $this->cancel();
     }
 

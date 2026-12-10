@@ -8,8 +8,8 @@
         @endif
     </a>
     <div class="flex flex-1 flex-col p-4">
-        @if ($product->category)
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand-green">{{ $product->category->name }}</p>
+        @if ($product->publicCategory())
+            <p class="text-xs font-semibold uppercase tracking-wide text-brand-green">{{ $product->publicCategory()->name }}</p>
         @endif
         <h3 class="mt-1 font-semibold text-slate-900">
             <a href="{{ route('product.show', $product->slug) }}" class="hover:text-navy">{{ $product->name }}</a>
@@ -20,7 +20,7 @@
         @if ($product->latestPrice)
             <p class="mt-auto pt-3 text-sm">
                 <span class="font-bold text-navy">{{ $product->latestPrice->formatted() }}</span>
-                <span class="text-xs text-slate-500">· dicek {{ $product->latestPrice->checked_at->translatedFormat('j M Y') }}</span>
+                <span class="block text-xs text-slate-500">dicek {{ $product->latestPrice->checked_at->timezone(config('syahara.timezone'))->translatedFormat('j M Y') }} · {{ $product->latestPrice->source }}</span>
             </p>
         @endif
     </div>

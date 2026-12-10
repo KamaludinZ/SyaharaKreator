@@ -1,4 +1,5 @@
 <div class="grid gap-6 lg:grid-cols-3">
+    <x-studio-notice :message="$notice" :type="$noticeType" />
     <form wire:submit="save" class="card space-y-4 self-start">
         <h2 class="font-semibold text-navy">{{ $editingId ? 'Edit brand' : 'Brand baru' }}</h2>
         <div>

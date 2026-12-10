@@ -92,7 +92,7 @@ return new class extends Migration
         });
 
         Schema::create('affiliate_clicks', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
             $table->foreignUlid('affiliate_link_id')->constrained()->cascadeOnDelete();
             $table->ulid('article_id')->nullable()->index();
             $table->string('referrer', 2048)->nullable();
@@ -100,7 +100,7 @@ return new class extends Migration
         });
 
         Schema::create('activity_logs', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
             $table->foreignUlid('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('action', 50);
             $table->string('entity_type', 100)->nullable();

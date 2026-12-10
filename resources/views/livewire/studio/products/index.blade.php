@@ -37,7 +37,7 @@
                         <td>
                             @if ($product->latestPrice)
                                 {{ $product->latestPrice->formatted() }}
-                                <div class="text-xs text-slate-400">{{ $product->latestPrice->checked_at->format('d/m/Y') }}</div>
+                                <div class="text-xs text-slate-400">{{ $product->latestPrice->checked_at->timezone(config('syahara.timezone'))->format('d/m/Y') }}</div>
                             @else <span class="text-slate-400">—</span> @endif
                         </td>
                         <td>{{ $product->affiliate_links_count }}</td>

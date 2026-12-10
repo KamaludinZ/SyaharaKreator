@@ -66,6 +66,12 @@ class Product extends Model
             ->whereHas('program', fn ($q) => $q->where('status', ActiveStatus::Active));
     }
 
+    /** Kategori yang boleh ditautkan di website (null bila kategorinya nonaktif). */
+    public function publicCategory(): ?Category
+    {
+        return $this->category?->status === ActiveStatus::Active ? $this->category : null;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', PublishStatus::Published);
