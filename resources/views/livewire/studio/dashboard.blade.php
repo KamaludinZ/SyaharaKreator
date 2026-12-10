@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($stats as $label => $value)
             <div class="card">
                 <p class="text-sm text-slate-500">{{ $label }}</p>
@@ -7,6 +7,8 @@
             </div>
         @endforeach
     </div>
+    <p class="text-sm text-slate-600">Biaya AI bulan ini: <strong>{{ \App\Support\Money::idr($aiSpent) }}</strong> dari batas {{ \App\Support\Money::idr($aiLimit) }}.
+        <a href="{{ route('studio.ai') }}" wire:navigate class="text-navy underline">Buka AI Creator Studio</a></p>
     <p class="text-xs text-slate-500">Klik affiliate adalah jumlah orang yang membuka tautan toko, bukan jumlah pembelian. Komisi asli hanya bisa dilihat di laporan resmi program affiliate.</p>
 
     <div class="card">

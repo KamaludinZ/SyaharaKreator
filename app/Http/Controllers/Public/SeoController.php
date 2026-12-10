@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use Illuminate\Http\Response;
 
 class SeoController extends Controller
@@ -37,5 +38,15 @@ class SeoController extends Controller
             : ['User-agent: *', 'Disallow: /'];
 
         return response(implode("\n", $lines)."\n")->header('Content-Type', 'text/plain');
+    }
+
+    /** ads.txt untuk AdSense, dibuat dari ID penerbit di Pengaturan. */
+    public function adsTxt(): Response
+    {
+        $client = (string) SiteSetting::get('adsense_client');
+
+        abort_unless(preg_match('/^ca-pub-(\d{10,20})$/', $client, $m), 404);
+
+        return response("google.com, pub-{$m[1]}, DIRECT, f08c47fec0942fa0\n")->header('Content-Type', 'text/plain');
     }
 }

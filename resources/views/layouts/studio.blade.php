@@ -21,8 +21,11 @@
             ['Brand', 'studio.brands', 'manage-catalog', 'studio.brands'],
             ['Kelola Affiliate', 'studio.affiliate', 'manage-catalog', 'studio.affiliate'],
             ['Program Affiliate', 'studio.programs', 'manage-catalog', 'studio.programs'],
+            ['Analytics', 'studio.analytics', 'manage-settings', 'studio.analytics'],
+            ['Pengaturan', 'studio.settings', 'manage-settings', 'studio.settings'],
+            ['Pengguna', 'studio.users', 'manage-users', 'studio.users'],
         ];
-        $soon = ['Research Center', 'Analytics', 'Pengaturan'];
+        $soon = ['Research Center'];
     @endphp
 
     <div class="flex min-h-screen">
