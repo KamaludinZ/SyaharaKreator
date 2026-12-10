@@ -102,7 +102,7 @@
                             </div>
                             <p class="truncate font-mono text-xs text-slate-500" title="{{ $link->affiliate_url }}">{{ $link->affiliate_url }}</p>
                             <div class="mt-1 flex justify-between text-xs text-slate-500">
-                                <span>{{ $link->clicks_count }} klik</span>
+                                <span>{{ $link->clicks_count }} klik (30 hari)</span>
                                 <button wire:click="toggleLink('{{ $link->id }}')"
                                     wire:confirm="{{ $link->status->value === 'active' ? 'Nonaktifkan link ini? Tombol beli akan hilang dari website.' : 'Aktifkan link ini?' }}"
                                     class="text-navy hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>

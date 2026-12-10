@@ -42,6 +42,8 @@ class AffiliateRedirectController extends Controller
     private function looksLikeBot(string $userAgent): bool
     {
         return $userAgent === ''
-            || (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|headless/i', $userAgent);
+            // Pola khas crawler & pratinjau link ("Googlebot/2.1", "+http://...", WhatsApp, dll.).
+            // Sengaja tidak mencocokkan kata "bot" saja agar ponsel seperti "CUBOT" tetap dihitung.
+            || (bool) preg_match('~bot[/;]|\+https?://|crawler|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|curl/|wget/|python|httpclient|headlesschrome|okhttp~i', $userAgent);
     }
 }

@@ -4,8 +4,8 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="card"><p class="text-sm text-slate-500">Klik 30 hari</p><p class="mt-1 text-3xl font-bold text-navy">{{ number_format($totalClicks30, 0, ',', '.') }}</p></div>
         <div class="card"><p class="text-sm text-slate-500">Link perlu dicek ulang</p><p @class(['mt-1 text-3xl font-bold', 'text-brand-orange' => $staleCount, 'text-navy' => ! $staleCount])>{{ $staleCount }}</p></div>
-        <div class="card"><p class="text-sm text-slate-500">Komisi disetujui + dibayar</p><p class="mt-1 text-2xl font-bold text-brand-green">{{ \App\Support\Money::idr(($commissionTotals['approved'] ?? 0) + ($commissionTotals['paid'] ?? 0)) }}</p></div>
-        <div class="card"><p class="text-sm text-slate-500">Komisi menunggu</p><p class="mt-1 text-2xl font-bold text-navy">{{ \App\Support\Money::idr($commissionTotals['pending'] ?? 0) }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Komisi disetujui + dibayar</p><p class="mt-1 text-2xl font-bold text-brand-green">{{ \App\Support\Money::idr($commissionTotals['confirmed']) }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Komisi menunggu</p><p class="mt-1 text-2xl font-bold text-navy">{{ \App\Support\Money::idr($commissionTotals['pending']) }}</p></div>
     </div>
     <p class="text-xs text-slate-500">Klik bukan pembelian. Angka komisi hanya berasal dari laporan resmi program affiliate yang Anda masukkan di tab "Laporan komisi".</p>
 
@@ -65,8 +65,10 @@
                     </select>
                     <input wire:model="reported_at" type="date" class="input" aria-label="Tanggal laporan">
                 </div>
+                @error('status')<p class="field-error">{{ $message }}</p>@enderror
                 @error('reported_at')<p class="field-error">{{ $message }}</p>@enderror
-                <input wire:model="note" class="input" placeholder="Catatan (opsional)">
+                <input wire:model="note" class="input" placeholder="Catatan (opsional)" maxlength="500">
+                @error('note')<p class="field-error">{{ $message }}</p>@enderror
                 <button class="btn-primary w-full">Simpan</button>
             </form>
             <div class="card overflow-x-auto lg:col-span-2">

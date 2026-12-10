@@ -11,6 +11,7 @@ use App\Models\AffiliateClick;
 use App\Models\AffiliateConversion;
 use App\Models\AffiliateLink;
 use App\Models\AffiliateProgram;
+use App\Modules\Affiliate\AffiliateLinkActivator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -20,7 +21,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.studio')]
-#[Title('Affiliate Manager')]
+#[Title('Kelola Affiliate')]
 class AffiliateManager extends Component
 {
     use HasNotice, RequiresCatalogAccess, WithPagination;
@@ -57,7 +58,7 @@ class AffiliateManager extends Component
 
     public function updatedOnlyStale(): void
     {
-        $this->resetPage();
+        $this->resetPage('links');
     }
 
     public function markChecked(string $id): void
@@ -68,14 +69,13 @@ class AffiliateManager extends Component
         $this->notify('Link ditandai sudah dicek.');
     }
 
-    public function toggleLink(string $id): void
+    public function toggleLink(string $id, AffiliateLinkActivator $activator): void
     {
-        $link = AffiliateLink::findOrFail($id);
-        $link->update([
-            'status' => $link->status === ActiveStatus::Active ? ActiveStatus::Inactive : ActiveStatus::Active,
-            'checked_at' => now(),
-        ]);
-        ActivityLog::record('affiliate_link.status', $link);
+        $link = AffiliateLink::with('program')->findOrFail($id);
+
+        if ($error = $activator->toggle($link)) {
+            $this->notify($error, 'error');
+        }
     }
 
     public function saveConversion(): void
@@ -105,7 +105,15 @@ class AffiliateManager extends Component
     public function setConversionStatus(string $id, string $status): void
     {
         $conversion = AffiliateConversion::findOrFail($id);
-        $conversion->update(['status' => ConversionStatus::from($status)]);
+        $newStatus = ConversionStatus::tryFrom($status);
+
+        if (! $newStatus) {
+            $this->notify('Status komisi tidak dikenal.', 'error');
+
+            return;
+        }
+
+        $conversion->update(['status' => $newStatus]);
         ActivityLog::record('conversion.status', $conversion);
     }
 
@@ -121,13 +129,17 @@ class AffiliateManager extends Component
         $links = AffiliateLink::with(['product', 'program'])
             ->when($this->onlyStale, fn ($q) => $q->where('status', ActiveStatus::Active)
                 ->where(fn ($q) => $q->whereNull('checked_at')->orWhere('checked_at', '<', $staleBefore)))
-            ->orderBy('checked_at')
+            // Yang belum pernah dicek tampil paling atas (sama di PostgreSQL & SQLite), lalu urutan stabil.
+            ->orderByRaw('checked_at is not null')->orderBy('checked_at')->orderBy('id')
             ->paginate(20, pageName: 'links');
 
-        $conversions = AffiliateConversion::with('program')->latest('reported_at')->paginate(20, pageName: 'komisi');
+        $conversions = AffiliateConversion::with('program')->latest('reported_at')->orderByDesc('id')->paginate(20, pageName: 'komisi');
 
-        $commissionTotals = AffiliateConversion::select('status', DB::raw('sum(commission) as total'))
-            ->groupBy('status')->pluck('total', 'status');
+        // Dijumlahkan di database (decimal), bukan dengan float di PHP.
+        $commissionTotals = [
+            'confirmed' => AffiliateConversion::whereIn('status', [ConversionStatus::Approved, ConversionStatus::Paid])->sum('commission'),
+            'pending' => AffiliateConversion::where('status', ConversionStatus::Pending)->sum('commission'),
+        ];
 
         return view('livewire.studio.affiliate-manager', [
             'links' => $links,
