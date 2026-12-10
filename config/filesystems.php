@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Tidak dipakai untuk file publik; jangan sajikan file privat lewat URL.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

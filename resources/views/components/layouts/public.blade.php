@@ -103,5 +103,7 @@
         </div>
         <p class="border-t border-white/10 py-4 text-center text-xs text-slate-400">&copy; {{ date('Y') }} SYAHARA KREATOR</p>
     </footer>
+    {{-- Memuat Alpine.js (lewat Livewire) untuk menu ponsel dan tombol Bandingkan. --}}
+    @livewireScripts
 </body>
 </html>

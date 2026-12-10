@@ -7,6 +7,7 @@ use App\Models\ClickDailyStat;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Merekap klik mentah menjadi statistik harian (per hari WIB), lalu menghapus
@@ -57,11 +58,19 @@ class SummarizeClicks extends Command
             ->groupBy('affiliate_link_id')
             ->pluck('total', 'affiliate_link_id');
 
-        foreach ($counts as $linkId => $total) {
-            ClickDailyStat::updateOrCreate(
-                ['date' => $day->toDateString(), 'link_id' => $linkId],
-                ['clicks' => (int) $total]
-            );
+        // Disimpan per 1.000 baris sekaligus (upsert), bukan satu per satu, agar cepat walau link ribuan.
+        $now = now();
+        $rows = $counts->map(fn ($total, $linkId) => [
+            'id' => (string) Str::ulid(),
+            'date' => $day->toDateString(),
+            'link_id' => $linkId,
+            'clicks' => (int) $total,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->values();
+
+        foreach ($rows->chunk(1000) as $chunk) {
+            ClickDailyStat::upsert($chunk->all(), ['date', 'link_id'], ['clicks', 'updated_at']);
         }
     }
 
