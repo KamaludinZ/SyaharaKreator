@@ -24,6 +24,8 @@ x-env: &env
   REDIS_HOST: redis
   CACHE_STORE: redis
   QUEUE_CONNECTION: redis
+  # Job AI bisa berjalan beberapa menit; harus lebih besar dari timeout job AI.
+  REDIS_QUEUE_RETRY_AFTER: 1000
   SESSION_DRIVER: redis
 
 services:
@@ -40,7 +42,7 @@ services:
     environment:
       <<: *env
       CONTAINER_ROLE: worker
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=990", "--max-time=3600"]
     healthcheck:
       disable: true
 

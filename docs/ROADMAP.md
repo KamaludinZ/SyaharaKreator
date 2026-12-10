@@ -7,8 +7,8 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 | 0 — Foundation | Repo, dokumentasi, Laravel, Docker, database, login, CI | ✅ Selesai (PR pertama) |
 | 1 — Public Website | Beranda, navigasi, kategori, listing/detail produk, responsive | ✅ Dasar selesai |
 | 2 — CMS & SEO | Editor artikel, versi artikel, media library, metadata, schema, internal link | ✅ Selesai (PR kedua) |
-| 3 — Affiliate | Program, link manager, redirect aman, click tracking | 🟡 Hampir selesai (program, link, redirect, klik, relasi artikel–produk sudah ada) |
-| 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ⏳ Provider: Claude + OpenAI |
+| 3 — Affiliate | Program, link manager, redirect aman, click tracking, laporan komisi | ✅ Selesai (PR ketiga) |
+| 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ✅ Selesai (PR keempat) |
 | 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ⏳ |
 | 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ⏳ |
 
@@ -38,6 +38,29 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - Website: halaman `/artikel`, halaman artikel (disclosure affiliate otomatis bila ada produk ber-link), "Baca juga",
   artikel terbaru di beranda dan di halaman kategori.
 
+## Yang dibangun di Sprint 3 (PR ketiga)
+
+- **Kelola Affiliate** (`/studio/affiliate`): daftar link dengan klik 30 hari, penanda link yang belum dicek > 30 hari,
+  tombol "Sudah dicek", aktif/nonaktif link (hanya bila program aktif dan domain diizinkan).
+- **Laporan komisi**: catat komisi dari laporan resmi program (pending/disetujui/dibayar/ditolak), satu nomor pesanan sekali.
+  Sistem tidak pernah menebak komisi.
+- **Rekap klik harian** (`php artisan syahara:rekap-klik`, otomatis tiap hari 01:10 WIB); data klik mentah > 90 hari dihapus.
+- Klik dari bot/crawler/preview WhatsApp tidak dihitung.
+
+## Yang dibangun di Sprint 4 (PR keempat)
+
+- **AI Creator Studio** (`/studio/ai`) dengan dua provider: **Claude** (model default `claude-opus-5-5`) dan **OpenAI**
+  (model default `gpt-6.2-sol`). Model & harga bisa diganti lewat `.env`.
+- Lima tugas: Keyword Assistant, Product Analyzer, Content Brief, Article Writer, SEO Audit.
+- **Article Writer hanya membuat draf** di menu Artikel. Tidak ada yang terbit otomatis; owner/admin tetap harus menyetujui.
+- AI diperintah untuk tidak mengarang harga, rating, volume pencarian, komisi, atau testimoni, dan menandai bagian
+  `[CEK FAKTA]` / `[PERLU DATA]`.
+- **Batas biaya bulanan** (default **Rp200.000**, `AI_MONTHLY_BUDGET_IDR`), batas 30 permintaan/jam per pengguna,
+  timeout dan percobaan ulang terbatas. Permintaan ditolak sebelum dikirim bila anggaran tidak cukup.
+- Setiap permintaan tercatat: provider, model, versi prompt, token, perkiraan biaya (USD & Rupiah), status, dan error.
+- Proses AI berjalan di antrean (worker), jadi halaman tidak macet. Kegagalan AI tidak pernah menghapus draf.
+- Editor hanya melihat riwayat AI miliknya; owner/admin melihat semua.
+
 ## Hasil code review PR pertama (10 Des 2026)
 
 10 temuan diperbaiki, masing-masing dengan tes: pesan sukses/gagal di Studio kini langsung tampil; link affiliate yang domainnya
@@ -56,5 +79,5 @@ pada setiap aksi Livewire; kartu produk menampilkan sumber harga; tabel klik & l
 
 ## Masih perlu dikonfirmasi pemilik
 
-Lihat bagian 19 `PERENCANAAN.md`: spesifikasi VPS & status Coolify, DNS, provider AI + anggaran,
-niche/kategori awal, status Shopee Affiliate & AdSense.
+Lihat bagian 19 `PERENCANAAN.md`: spesifikasi VPS & status Coolify, DNS, anggaran AI (sementara Rp200.000/bulan),
+status Shopee Affiliate & AdSense.
