@@ -15,7 +15,7 @@ class AffiliateRedirectTest extends TestCase
     {
         $link = AffiliateLink::factory()->create();
 
-        $this->get('/go/'.$link->id, ['Referer' => 'https://syahara.my.id/produk/x'])
+        $this->get('/go/'.$link->id, ['Referer' => 'https://syahara.my.id/produk/x', 'User-Agent' => 'Mozilla/5.0 Chrome/130'])
             ->assertRedirect('https://s.shopee.co.id/abc123')
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
