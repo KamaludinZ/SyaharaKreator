@@ -1,0 +1,77 @@
+# Compose untuk menjalankan SYAHARA KREATOR dengan Docker (lokal / staging).
+# Di Coolify: pilih build pack "Docker Compose", lalu isi variabel rahasia
+# (APP_KEY, DB_PASSWORD, dll.) di menu Environment Variables Coolify.
+# Database & Redis TIDAK dibuka ke internet (tidak ada "ports").
+
+x-app: &app
+  build: .
+  image: syahara-kreator:latest
+  restart: unless-stopped
+  env_file: .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+x-env: &env
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: 5432
+  REDIS_HOST: redis
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *env
+      CONTAINER_ROLE: app
+    ports:
+      - "8080:8080"
+
+  worker:
+    <<: *app
+    environment:
+      <<: *env
+      CONTAINER_ROLE: worker
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *app
+    environment:
+      <<: *env
+      CONTAINER_ROLE: scheduler
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-syahara_kreator}
+      POSTGRES_USER: ${DB_USERNAME:-syahara}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-syahara}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:

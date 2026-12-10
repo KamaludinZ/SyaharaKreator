@@ -1,0 +1,176 @@
+<div class="grid gap-6 xl:grid-cols-3">
+    <form wire:submit="save" class="card space-y-4 xl:col-span-2">
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-navy">Data produk</h2>
+            <a href="{{ route('studio.products.index') }}" wire:navigate class="text-sm text-slate-500 hover:underline">← Semua produk</a>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <div>
+                <label class="label" for="name">Nama produk</label>
+                <input id="name" wire:model.live.debounce.400ms="name" class="input">
+                @error('name')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="label" for="slug">Slug</label>
+                <input id="slug" wire:model="slug" class="input font-mono">
+                @error('slug')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="label" for="category_id">Kategori</label>
+                <select id="category_id" wire:model="category_id" class="input">
+                    <option value="">— Pilih —</option>
+                    @foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach
+                </select>
+                @error('category_id')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="label" for="brand_id">Brand</label>
+                <select id="brand_id" wire:model="brand_id" class="input">
+                    <option value="">— Pilih —</option>
+                    @foreach ($brands as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="label" for="summary">Ringkasan singkat</label>
+            <input id="summary" wire:model="summary" class="input" maxlength="500">
+            @error('summary')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label class="label" for="description">Deskripsi</label>
+            <textarea id="description" wire:model="description" rows="6" class="input"></textarea>
+            <p class="mt-1 text-xs text-slate-500">Tulis berdasarkan sumber yang jelas. Jangan mengarang klaim, rating, atau pengalaman pemakaian.</p>
+            @error('description')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label class="label" for="image_url">URL gambar (https)</label>
+            <input id="image_url" wire:model="image_url" class="input" placeholder="https://...">
+            <p class="mt-1 text-xs text-slate-500">Pastikan Anda berhak memakai gambar ini. Media library menyusul di tahap berikutnya.</p>
+            @error('image_url')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
+
+        <div>
+            <div class="flex items-center justify-between">
+                <span class="label">Spesifikasi</span>
+                <button type="button" wire:click="addSpec" class="text-sm text-navy hover:underline">+ Tambah baris</button>
+            </div>
+            <div class="space-y-2">
+                @foreach ($specs as $i => $spec)
+                    <div class="flex gap-2" wire:key="spec-{{ $i }}">
+                        <input wire:model="specs.{{ $i }}.name" class="input" placeholder="Nama (mis. Berat)">
+                        <input wire:model="specs.{{ $i }}.value" class="input" placeholder="Nilai (mis. 1,2 kg)">
+                        <button type="button" wire:click="removeSpec({{ $i }})" class="px-2 text-red-600" aria-label="Hapus baris">✕</button>
+                    </div>
+                    @error("specs.$i.name")<p class="field-error">{{ $message }}</p>@enderror
+                    @error("specs.$i.value")<p class="field-error">{{ $message }}</p>@enderror
+                @endforeach
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-4">
+            <div>
+                <label class="label" for="status">Status</label>
+                <select id="status" wire:model="status" class="input">
+                    @foreach ($statuses as $s)<option value="{{ $s->value }}">{{ $s->label() }}</option>@endforeach
+                </select>
+            </div>
+            <div class="flex items-center gap-3">
+                @if ($product && $product->status->value === 'published')
+                    <a href="{{ route('product.show', $product->slug) }}" target="_blank" class="text-sm text-slate-500 hover:underline">Lihat di website ↗</a>
+                @endif
+                <button class="btn-primary" wire:loading.attr="disabled">Simpan produk</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="space-y-6">
+        @if (! $product)
+            <div class="card text-sm text-slate-600">Simpan produk terlebih dahulu, lalu Anda bisa menambahkan harga, sumber data, dan link affiliate.</div>
+        @else
+            {{-- Link affiliate --}}
+            <section class="card space-y-3">
+                <h2 class="font-semibold text-navy">Link affiliate</h2>
+                <ul class="space-y-2 text-sm">
+                    @forelse ($product->affiliateLinks as $link)
+                        <li class="rounded-lg border border-slate-200 p-2" wire:key="link-{{ $link->id }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-medium">{{ $link->label ?: $link->program->name }}</span>
+                                <span class="badge {{ $link->status->value === 'active' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600' }}">{{ $link->status->label() }}</span>
+                            </div>
+                            <p class="truncate font-mono text-xs text-slate-500" title="{{ $link->affiliate_url }}">{{ $link->affiliate_url }}</p>
+                            <div class="mt-1 flex justify-between text-xs text-slate-500">
+                                <span>{{ $link->clicks_count }} klik</span>
+                                <button wire:click="toggleLink('{{ $link->id }}')"
+                                    wire:confirm="{{ $link->status->value === 'active' ? 'Nonaktifkan link ini? Tombol beli akan hilang dari website.' : 'Aktifkan link ini?' }}"
+                                    class="text-navy hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                            </div>
+                        </li>
+                    @empty
+                        <li class="text-slate-500">Belum ada link.</li>
+                    @endforelse
+                </ul>
+                <form wire:submit="addLink" class="space-y-2 border-t border-slate-100 pt-3">
+                    <select wire:model="link_program_id" class="input" aria-label="Program">
+                        <option value="">— Program —</option>
+                        @foreach ($programs as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
+                    </select>
+                    @error('link_program_id')<p class="field-error">{{ $message }}</p>@enderror
+                    <input wire:model="link_label" class="input" placeholder="Label tombol (opsional)">
+                    <input wire:model="link_url" class="input" placeholder="https://s.shopee.co.id/...">
+                    @error('link_url')<p class="field-error">{{ $message }}</p>@enderror
+                    <button class="btn-orange w-full">Tambah link</button>
+                </form>
+            </section>
+
+            {{-- Harga --}}
+            <section class="card space-y-3">
+                <h2 class="font-semibold text-navy">Riwayat harga</h2>
+                <ul class="space-y-1 text-sm">
+                    @forelse ($product->prices as $price)
+                        <li class="flex justify-between gap-2" wire:key="price-{{ $price->id }}">
+                            <span><strong>{{ $price->formatted() }}</strong> <span class="text-xs text-slate-500">{{ $price->checked_at->format('d/m/Y') }} · {{ $price->source }}</span></span>
+                            <button wire:click="removePrice('{{ $price->id }}')" wire:confirm="Hapus catatan harga ini?" class="text-xs text-red-600">hapus</button>
+                        </li>
+                    @empty
+                        <li class="text-slate-500">Belum ada harga. Harga tidak akan tampil di website.</li>
+                    @endforelse
+                </ul>
+                <form wire:submit="addPrice" class="space-y-2 border-t border-slate-100 pt-3">
+                    <input wire:model="price" type="number" min="0" step="1" class="input" placeholder="Harga (Rp)">
+                    @error('price')<p class="field-error">{{ $message }}</p>@enderror
+                    <input wire:model="price_source" class="input" placeholder="Sumber (mis. Shopee - Toko Resmi X)">
+                    @error('price_source')<p class="field-error">{{ $message }}</p>@enderror
+                    <input wire:model="price_checked_at" type="date" class="input" aria-label="Tanggal cek">
+                    @error('price_checked_at')<p class="field-error">{{ $message }}</p>@enderror
+                    <button class="btn-ghost w-full">Catat harga</button>
+                </form>
+            </section>
+
+            {{-- Sumber --}}
+            <section class="card space-y-3">
+                <h2 class="font-semibold text-navy">Sumber data</h2>
+                <ul class="space-y-1 text-sm">
+                    @forelse ($product->sources as $source)
+                        <li class="flex justify-between gap-2" wire:key="src-{{ $source->id }}">
+                            <span class="min-w-0"><span class="text-xs text-slate-500">{{ $source->source_type->label() }}</span>
+                                <a href="{{ $source->source_url }}" target="_blank" rel="noopener noreferrer" class="block truncate text-navy hover:underline">{{ $source->source_url }}</a></span>
+                            <button wire:click="removeSource('{{ $source->id }}')" wire:confirm="Hapus sumber ini?" class="text-xs text-red-600">hapus</button>
+                        </li>
+                    @empty
+                        <li class="text-slate-500">Belum ada sumber.</li>
+                    @endforelse
+                </ul>
+                <form wire:submit="addSource" class="space-y-2 border-t border-slate-100 pt-3">
+                    <input wire:model="source_url" class="input" placeholder="https://...">
+                    @error('source_url')<p class="field-error">{{ $message }}</p>@enderror
+                    <select wire:model="source_type" class="input" aria-label="Jenis sumber">
+                        @foreach ($sourceTypes as $t)<option value="{{ $t->value }}">{{ $t->label() }}</option>@endforeach
+                    </select>
+                    <button class="btn-ghost w-full">Tambah sumber</button>
+                </form>
+            </section>
+        @endif
+    </div>
+</div>
