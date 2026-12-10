@@ -8,6 +8,7 @@ if [ "${CONTAINER_ROLE:-app}" = "app" ] && [ "${RUN_MIGRATIONS:-true}" = "true" 
     php artisan migrate --force
 fi
 
+php artisan storage:link --force >/dev/null 2>&1 || true
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

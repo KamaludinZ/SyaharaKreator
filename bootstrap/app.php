@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveUser;
+use App\Models\Redirect;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,6 +20,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Sebelum menampilkan 404, cek apakah alamat ini sudah dipindah (redirect 301).
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if (! in_array($request->method(), ['GET', 'HEAD'], true) || $request->is('studio*', 'livewire*')) {
+                return null;
+            }
+
+            $redirect = Redirect::where('old_path', Redirect::normalize($request->path()))->first();
+
+            if (! $redirect) {
+                return null;
+            }
+
+            $redirect->increment('hits');
+
+            // new_path selalu path internal ("/..."), jadi tidak bisa mengalihkan ke situs lain.
+            return redirect(url($redirect->new_path), $redirect->status_code);
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

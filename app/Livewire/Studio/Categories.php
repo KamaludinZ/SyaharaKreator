@@ -61,6 +61,8 @@ class Categories extends Component
 
     public function save(): void
     {
+        $this->slug = Str::lower(trim($this->slug));
+
         $data = $this->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'alpha_dash:ascii', 'max:140', Rule::unique('categories', 'slug')->ignore($this->editingId)],

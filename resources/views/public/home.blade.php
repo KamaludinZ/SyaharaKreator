@@ -31,6 +31,20 @@
         @endif
     </section>
 
+    @if ($articles->isNotEmpty())
+        <section id="panduan" class="mx-auto max-w-6xl px-4 pt-12">
+            <div class="flex items-end justify-between">
+                <h2 class="text-2xl font-bold text-navy">Panduan &amp; artikel terbaru</h2>
+                <a href="{{ route('article.index') }}" class="text-sm font-semibold text-navy hover:underline">Semua artikel →</a>
+            </div>
+            <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($articles as $article)
+                    <x-article-card :article="$article" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <section id="rekomendasi" class="mx-auto max-w-6xl px-4 pt-12">
         <h2 class="text-2xl font-bold text-navy">Produk terbaru</h2>
         @if ($products->isEmpty())

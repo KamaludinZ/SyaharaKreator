@@ -4,17 +4,19 @@ namespace App\Models;
 
 use App\Enums\ActiveStatus;
 use App\Enums\PublishStatus;
+use App\Models\Concerns\HasSeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
-    use HasFactory, HasUlids;
+    use HasFactory, HasSeo, HasUlids;
 
     protected $fillable = ['category_id', 'brand_id', 'name', 'slug', 'summary', 'description', 'image_url', 'status'];
 
@@ -70,6 +72,11 @@ class Product extends Model
     public function publicCategory(): ?Category
     {
         return $this->category?->status === ActiveStatus::Active ? $this->category : null;
+    }
+
+    public function articles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'article_products')->using(ArticleProduct::class);
     }
 
     public function scopePublished(Builder $query): Builder
