@@ -14,6 +14,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(
         Route::livewire('/media', Studio\MediaLibrary::class)->name('media');
         Route::livewire('/ai', Studio\AiCreator::class)->name('ai');
         Route::livewire('/riset', Studio\Research::class)->name('research');
+        Route::livewire('/kalender', Studio\ContentCalendar::class)->name('calendar');
     });
 
     Route::middleware('can:manage-catalog')->group(function () {
@@ -24,6 +25,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(
         Route::livewire('/produk/{product}/edit', Studio\Products\Form::class)->name('products.edit');
         Route::livewire('/program-affiliate', Studio\AffiliatePrograms::class)->name('programs');
         Route::livewire('/affiliate', Studio\AffiliateManager::class)->name('affiliate');
+        Route::livewire('/peluang', Studio\Opportunities::class)->name('opportunities');
     });
 
     Route::middleware('can:manage-settings')->group(function () {

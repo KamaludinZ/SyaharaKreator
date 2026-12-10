@@ -13,6 +13,7 @@ use App\Models\Media;
 use App\Models\Product;
 use App\Models\Redirect;
 use App\Models\Tag;
+use App\Models\User;
 use App\Modules\Content\ArticleWorkflow;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,11 @@ class Form extends Component
     public ?string $category_id = null;
 
     public ?string $cover_media_id = null;
+
+    // Kalender konten
+    public string $planned_at = '';
+
+    public ?string $assigned_to = null;
 
     public string $excerpt = '';
 
@@ -73,7 +79,8 @@ class Form extends Component
         if ($article?->exists) {
             $this->article = $article;
             $this->loadedVersion = (int) $article->version;
-            $this->fill($article->only(['title', 'slug', 'category_id', 'cover_media_id']));
+            $this->fill($article->only(['title', 'slug', 'category_id', 'cover_media_id', 'assigned_to']));
+            $this->planned_at = (string) $article->planned_at?->toDateString();
             $this->type = $article->type->value;
             $this->excerpt = (string) $article->excerpt;
             $this->body = (string) $article->body;
@@ -122,6 +129,8 @@ class Form extends Component
             'type' => ['required', Rule::enum(ArticleType::class)],
             'category_id' => ['nullable', 'exists:categories,id'],
             'cover_media_id' => ['nullable', 'exists:media,id'],
+            'planned_at' => ['nullable', 'date'],
+            'assigned_to' => ['nullable', Rule::exists('users', 'id')->where('status', 'active')],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string', 'max:200000'],
             'tags' => ['nullable', 'string', 'max:500'],
@@ -145,6 +154,8 @@ class Form extends Component
             $fields['slug'] = Str::lower($data['slug']);
             $fields['category_id'] = $data['category_id'] ?: null;
             $fields['cover_media_id'] = $data['cover_media_id'] ?: null;
+            $fields['planned_at'] = $data['planned_at'] ?: null;
+            $fields['assigned_to'] = $data['assigned_to'] ?: null;
 
             if (! $this->article) {
                 $fields['author_id'] = auth()->id();
@@ -267,6 +278,7 @@ class Form extends Component
 
         return view('livewire.studio.articles.form', [
             'categories' => Category::ordered()->get(),
+            'team' => User::where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'types' => ArticleType::cases(),
             'images' => Media::where('mime_type', 'like', 'image/%')->latest()->limit(100)->get(),
             'products' => Product::orderBy('name')->get(['id', 'name']),

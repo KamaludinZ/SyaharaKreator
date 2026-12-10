@@ -38,6 +38,26 @@
         </div>
     </div>
 
+    <div class="card overflow-x-auto">
+        <h2 class="mb-3 font-semibold text-navy">Perbandingan program affiliate</h2>
+        <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase text-slate-500"><tr><th class="py-2">Program</th><th class="text-right">Link aktif</th><th class="text-right">Klik</th><th class="text-right">Komisi disetujui + dibayar</th><th class="text-right">Komisi menunggu</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse ($programs as $p)
+                    <tr>
+                        <td class="py-2">{{ $p['name'] }} @if ($p['status']->value !== 'active')<span class="text-xs text-slate-400">(nonaktif)</span>@endif</td>
+                        <td class="text-right tabular-nums">{{ $p['active_links'] }}</td>
+                        <td class="text-right tabular-nums">{{ number_format($p['clicks'], 0, ',', '.') }}</td>
+                        <td class="text-right tabular-nums">{{ \App\Support\Money::idr($p['confirmed']) }}</td>
+                        <td class="text-right tabular-nums">{{ \App\Support\Money::idr($p['pending']) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="py-4 text-center text-slate-500">Belum ada program affiliate.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="card overflow-x-auto lg:col-span-2">
             <h2 class="mb-3 font-semibold text-navy">Link dengan klik terbanyak</h2>

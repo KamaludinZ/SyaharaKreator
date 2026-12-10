@@ -19,6 +19,7 @@ enum AiTask: string
     case Comparison = 'comparison';
     case Social = 'social';
     case Refresh = 'refresh';
+    case Competitor = 'competitor';
 
     public function label(): string
     {
@@ -31,6 +32,7 @@ enum AiTask: string
             self::Comparison => 'Comparison Writer',
             self::Social => 'Social Writer',
             self::Refresh => 'Content Refresh',
+            self::Competitor => 'Competitor Analysis',
         };
     }
 
@@ -45,6 +47,7 @@ enum AiTask: string
             self::Comparison => 'Tabel perbandingan dan narasi dari data katalog 2–4 produk. Hanya data yang tercatat yang dipakai.',
             self::Social => 'Caption dan materi promosi untuk artikel atau produk, sesuai kanal (Instagram, TikTok, dll.).',
             self::Refresh => 'Saran pembaruan untuk artikel lama: bagian yang usang, data yang perlu dicek ulang (artikel tidak diubah).',
+            self::Competitor => 'Analisis konten pesaing yang Anda tempel sendiri: kekuatan, celah, dan ide konten yang lebih baik.',
         };
     }
 
@@ -93,6 +96,11 @@ enum AiTask: string
                 'article_id' => ['required', 'exists:articles,id'],
                 'performance' => ['nullable', 'string', 'max:5000'],
             ],
+            self::Competitor => [
+                'competitor' => ['required', 'string', 'max:150'],
+                'competitor_content' => ['required', 'string', 'max:30000'],
+                'our_topic' => ['nullable', 'string', 'max:300'],
+            ],
         };
     }
 
@@ -136,6 +144,7 @@ TXT;
             self::Article => 'Tugas: tulis DRAF artikel lengkap berdasarkan brief. Mulai langsung dari paragraf pembuka (tanpa judul H1, judul sudah ada). Gunakan H2/H3. Jangan menulis harga atau spesifikasi yang tidak ada di brief/sumber. Akhiri dengan bagian "## Catatan untuk editor" berisi daftar fakta yang harus dicek dan data yang masih kurang.',
             self::Comparison => 'Tugas: buat perbandingan produk. Mulai dengan tabel Markdown berisi spesifikasi dan harga HANYA dari data yang diberikan (sel tanpa data diisi "—"). Lalu narasi singkat: perbedaan utama, cocok untuk siapa masing-masing produk, dan data apa yang masih kurang. Jangan menyatakan satu produk "terbaik" secara mutlak; jelaskan pilihan berdasarkan kebutuhan.',
             self::Social => 'Tugas: buat materi promosi untuk kanal yang diminta. Beri 3 variasi caption sesuai gaya dan batas panjang kanal, saran visual singkat, dan hashtag relevan (bila cocok untuk kanal). Jika ada link affiliate, wajib sertakan pengungkapan singkat seperti "(link affiliate)". Jangan menjanjikan harga, diskon, atau stok yang tidak ada di data.',
+            self::Competitor => 'Tugas: analisis konten pesaing yang ditempel admin. Bagian: Ringkasan pendekatan pesaing, Kekuatan (struktur, kedalaman, format), Kelemahan/celah (pertanyaan pembaca yang tidak dijawab, data yang tidak bersumber), Ide konten kita yang lebih baik dan orisinal, serta Keyword/topik yang bisa digarap. JANGAN menyarankan menyalin teks pesaing. Jangan menebak trafik, peringkat, atau pendapatan pesaing.',
             self::Refresh => 'Tugas: tinjau artikel lama untuk diperbarui. Bagian: Ringkasan kondisi artikel, Bagian yang kemungkinan usang (sebutkan alasannya), Data yang harus dicek ulang (harga, spesifikasi, ketersediaan), Saran tambahan isi/FAQ, Saran perbaikan judul/meta bila perlu, dan Prioritas pengerjaan. Jangan menulis ulang seluruh artikel.',
             self::SeoAudit => 'Tugas: audit SEO on-page untuk artikel yang diberikan. Beri checklist (✅/⚠️/❌) untuk: judul, meta title, meta description, focus keyword, struktur heading, keterbacaan, internal link, kelengkapan jawaban atas intent, E-E-A-T, dan disclosure affiliate bila ada link produk. Lalu beri daftar saran perbaikan berurutan dari yang paling berdampak. Jangan menulis ulang seluruh artikel.',
         };
