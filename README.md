@@ -4,7 +4,8 @@ Platform konten & affiliate commerce untuk pembaca Indonesia (domain: **syahara.
 Terdiri dari dua bagian dalam satu aplikasi Laravel:
 
 - **Syahara Public** — website publik: beranda, kategori, detail produk, halaman legal, sitemap.
-- **Syahara Studio** (`/studio`) — dashboard privat untuk mengelola kategori, brand, produk, harga, sumber data, dan link affiliate.
+- **Syahara Studio** (`/studio`) — dashboard privat: katalog produk & harga, artikel (review → terbit oleh owner/admin),
+  media, link affiliate & komisi, **AI Creator Studio** (Claude + OpenAI, hanya membuat draf), analytics, pengaturan, dan pengguna.
 
 Rencana lengkap ada di [`docs/PERENCANAAN.md`](docs/PERENCANAAN.md). Status pengerjaan ada di [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -31,7 +32,16 @@ php artisan serve
 Buka http://localhost:8000 untuk website, dan http://localhost:8000/login untuk Studio.
 
 Ingin data contoh (produk fiktif) untuk mencoba tampilan? Jalankan `php artisan db:seed --class=DemoSeeder`
-(login: `owner@example.test` / `password-demo-123`). **Jangan dijalankan di server production.**
+(login: `owner@example.test` atau `editor@example.test`, kata sandi `password-demo-123`). **Jangan dijalankan di server production.**
+
+Fitur AI berjalan lewat antrean, jadi jalankan juga `php artisan queue:work` di terminal lain dan isi
+`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` di `.env`.
+
+## Dokumen penting
+
+- [`docs/PANDUAN-UJI-MANUAL.md`](docs/PANDUAN-UJI-MANUAL.md) — langkah mencoba semua fitur.
+- [`docs/CHECKLIST-PELUNCURAN.md`](docs/CHECKLIST-PELUNCURAN.md) — daftar periksa sebelum go-live (+ `php artisan syahara:cek-kesiapan`).
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — deploy ke Hostinger VPS + Coolify, backup & restore.
 
 ## Menjalankan dengan Docker
 

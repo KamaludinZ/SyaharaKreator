@@ -55,4 +55,23 @@ php artisan syahara:buat-user    # akun owner
 
 ## Kapasitas VPS kecil
 
-Jika RAM terbatas, `worker` dan `scheduler` boleh dimatikan dulu sampai fitur antrean (AI) dipakai.
+Service `worker` **wajib** berjalan agar AI Creator Studio memproses permintaan, dan `scheduler` wajib berjalan
+untuk rekap klik harian. Untuk VPS dengan RAM 2 GB, kelima service (app, worker, scheduler, postgres, redis) masih muat
+untuk trafik awal. Pantau pemakaian RAM di Coolify setelah peluncuran.
+
+## Backup & restore database
+
+**Cara utama:** aktifkan *Scheduled Backups* untuk PostgreSQL di Coolify (harian, simpan minimal 7 hari) dan kirim salinan
+ke penyimpanan S3-compatible (off-site). Folder unggahan (`app-storage`) juga perlu dicadangkan.
+
+**Cara manual** (dari terminal VPS, di folder proyek):
+
+```bash
+# Backup
+docker compose exec -T postgres pg_dump -U syahara -Fc syahara_kreator > backup-$(date +%F).dump
+
+# Restore ke database (HATI-HATI: menimpa data yang ada; coba dulu di server uji)
+docker compose exec -T postgres pg_restore -U syahara -d syahara_kreator --clean --if-exists < backup-2026-12-31.dump
+```
+
+Uji restore minimal sebulan sekali agar yakin backup benar-benar bisa dipakai.
