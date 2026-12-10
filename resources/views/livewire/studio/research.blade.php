@@ -79,6 +79,37 @@
                     </table>
                 </div>
 
+                <div class="card space-y-3">
+                    <h3 class="font-semibold text-navy">Kompetitor</h3>
+                    <p class="text-xs text-slate-500">Catat situs/akun pesaing yang Anda amati sendiri. Untuk analisis, tempel isi halaman mereka ke tugas AI "Competitor Analysis" — sistem tidak mengambil data situs lain secara otomatis.</p>
+                    <form wire:submit="addCompetitor" class="grid gap-2 sm:grid-cols-6">
+                        <input wire:model="compName" class="input sm:col-span-2" placeholder="Nama kompetitor" aria-label="Nama kompetitor">
+                        <input wire:model="compUrl" class="input sm:col-span-2" placeholder="https://…" aria-label="URL kompetitor">
+                        <input wire:model="compObservedAt" type="date" class="input" aria-label="Tanggal diamati">
+                        <button class="btn btn-primary">Simpan</button>
+                        <textarea wire:model="compNotes" rows="2" class="input sm:col-span-6" placeholder="Catatan: topik kuat, format konten, kelemahan…" aria-label="Catatan kompetitor"></textarea>
+                    </form>
+                    @foreach (['compName', 'compUrl', 'compNotes', 'compObservedAt'] as $f)
+                        @error($f)<p class="field-error">{{ $message }}</p>@enderror
+                    @endforeach
+                    <ul class="divide-y divide-slate-100 text-sm">
+                        @forelse ($project->competitors as $c)
+                            <li class="py-2" wire:key="c-{{ $c->id }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-medium">{{ $c->name }}
+                                        @if ($c->url)<a href="{{ $c->url }}" target="_blank" rel="noopener noreferrer nofollow" class="ml-1 text-xs text-navy hover:underline">buka ↗</a>@endif
+                                    </span>
+                                    <span class="text-xs text-slate-500">diamati {{ $c->observed_at?->format('d/m/Y') ?? '-' }}
+                                        <button wire:click="deleteCompetitor('{{ $c->id }}')" wire:confirm="Hapus kompetitor ini?" class="ml-2 hover:underline">Hapus</button></span>
+                                </div>
+                                @if ($c->notes)<p class="mt-1 whitespace-pre-line text-slate-600">{{ $c->notes }}</p>@endif
+                            </li>
+                        @empty
+                            <li class="py-2 text-slate-500">Belum ada kompetitor.</li>
+                        @endforelse
+                    </ul>
+                </div>
+
                 <div class="card space-y-4">
                     <h3 class="font-semibold text-navy">Hasil riset & catatan</h3>
                     <form wire:submit="addNote" class="space-y-2">

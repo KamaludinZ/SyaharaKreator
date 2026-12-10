@@ -49,6 +49,15 @@ class Research extends Component
 
     public string $projectNotes = '';
 
+    // Kompetitor (diamati manual — tidak ada scraping otomatis)
+    public string $compName = '';
+
+    public string $compUrl = '';
+
+    public string $compNotes = '';
+
+    public string $compObservedAt = '';
+
     public function mount(): void
     {
         $this->loadNotes();
@@ -137,6 +146,32 @@ class Research extends Component
         $this->notify('Keyword dihapus.');
     }
 
+    public function addCompetitor(): void
+    {
+        $project = $this->requireProject();
+        $data = $this->validate([
+            'compName' => ['required', 'string', 'max:150'],
+            'compUrl' => ['nullable', 'url:https,http', 'max:2048'],
+            'compNotes' => ['nullable', 'string', 'max:10000'],
+            'compObservedAt' => ['nullable', 'date', 'before_or_equal:today'],
+        ], attributes: ['compName' => 'nama kompetitor', 'compUrl' => 'URL', 'compNotes' => 'catatan', 'compObservedAt' => 'tanggal diamati']);
+
+        $project->competitors()->create([
+            'name' => $data['compName'],
+            'url' => $data['compUrl'] ?: null,
+            'notes' => $data['compNotes'] ?: null,
+            'observed_at' => $data['compObservedAt'] ?: now(config('syahara.timezone'))->toDateString(),
+        ]);
+        $this->reset('compName', 'compUrl', 'compNotes', 'compObservedAt');
+        $this->notify('Kompetitor ditambahkan.');
+    }
+
+    public function deleteCompetitor(string $id): void
+    {
+        $this->requireProject()->competitors()->whereKey($id)->delete();
+        $this->notify('Kompetitor dihapus.');
+    }
+
     public function addNote(): void
     {
         $project = $this->requireProject();
@@ -162,6 +197,7 @@ class Research extends Component
     {
         $project = $this->project()?->load([
             'keywords' => fn ($q) => $q->orderBy('keyword'),
+            'competitors' => fn ($q) => $q->orderBy('name'),
             'results' => fn ($q) => $q->with('creator')->latest(),
         ]);
 

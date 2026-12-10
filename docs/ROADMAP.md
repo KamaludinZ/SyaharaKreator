@@ -12,6 +12,7 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 | 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ✅ Selesai (PR kelima) |
 | 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ✅ Kode & dokumen siap (PR keenam). Domain, SSL, konten awal: dikerjakan pemilik saat deploy |
 | 7 — Fitur lanjutan (P1) | Perbandingan produk, Research Center, AI Comparison/Social/Refresh, pengingat pembaruan | ✅ Selesai (PR ketujuh) |
+| 8 — Fitur lanjutan (P2) | Skor peluang produk, riset kompetitor, kalender konten, perbandingan program affiliate | ✅ Selesai (PR kesembilan) |
 
 ## Yang sudah dibangun (PR pertama)
 
@@ -86,6 +87,17 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
   catatan, dan hasil AI yang disimpan dari AI Creator Studio ("Simpan ke Research").
 - Tugas AI baru: **Comparison Writer**, **Social Writer** (Instagram, TikTok, Facebook, X, WhatsApp), **Content Refresh**.
 - **Pengingat pembaruan konten** di Overview: artikel terbit yang > 180 hari tidak diubah atau harga produknya > 30 hari tidak dicek.
+
+## Yang dibangun di Sprint 8 — fitur lanjutan P2 (PR kesembilan)
+
+- **Peluang Produk** (`/studio/peluang`, owner/admin): skor 0–100 yang transparan, hanya dari data internal
+  (klik 30 hari, celah artikel, kelengkapan data produk), plus saran tindakan. Tidak memakai data pasar dari luar.
+- **Riset kompetitor** di Research Center: catat nama, URL, dan catatan kompetitor (ditempel manual, tanpa scraping).
+  Tugas AI baru **Competitor Analysis** untuk mencari celah konten; dilarang menyalin dan menebak traffic.
+- **Kalender Konten** (`/studio/kalender`): rencana tayang + penanggung jawab per artikel, jadwal terbit, artikel terbit,
+  dan daftar yang lewat rencana. Filter "Punya saya".
+- **Analytics**: tabel perbandingan per program affiliate (link aktif, klik, komisi pending & dikonfirmasi).
+- Sengaja **tidak** dibangun: mode SaaS/langganan multi-pengguna. Ini keputusan bisnis pemilik dan butuh pembayaran.
 
 ## Hasil code review PR pertama (10 Des 2026)
 

@@ -73,6 +73,7 @@ class AiCreator extends Component
             'form.keyword_cluster' => 'cluster keyword', 'form.title' => 'judul', 'form.brief' => 'brief',
             'form.article_id' => 'artikel', 'form.article_type' => 'jenis artikel',
             'form.product_ids' => 'produk yang dibandingkan', 'form.channel' => 'kanal',
+            'form.competitor' => 'nama pesaing', 'form.competitor_content' => 'konten pesaing',
         ]);
 
         // Hanya simpan field milik tugas ini, apa adanya dari form.

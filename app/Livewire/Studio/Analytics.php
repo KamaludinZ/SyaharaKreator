@@ -6,12 +6,14 @@ use App\Enums\ArticleStatus;
 use App\Enums\ConversionStatus;
 use App\Models\AffiliateConversion;
 use App\Models\AffiliateLink;
+use App\Models\AffiliateProgram;
 use App\Models\AiGeneration;
 use App\Models\AiUsageLog;
 use App\Models\Article;
 use App\Models\SiteSetting;
 use App\Modules\Analytics\ClickReport;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -48,6 +50,28 @@ class Analytics extends Component
         $topLinks = AffiliateLink::with(['product', 'program'])->whereIn('id', $topIds)->get()
             ->sortByDesc(fn ($l) => $clicks->perLink[$l->id] ?? 0)->values();
 
+        // Perbandingan antar program affiliate (multi-affiliate).
+        $linkProgram = AffiliateLink::whereIn('id', array_keys($clicks->perLink))->toBase()->pluck('program_id', 'id');
+        $programClicks = [];
+        foreach ($clicks->perLink as $linkId => $n) {
+            if ($pid = $linkProgram[$linkId] ?? null) {
+                $programClicks[$pid] = ($programClicks[$pid] ?? 0) + $n;
+            }
+        }
+        $programCommission = AffiliateConversion::where('reported_at', '>=', $startLocal->toDateString())
+            ->groupBy('program_id', 'status')->toBase()
+            ->get(['program_id', 'status', DB::raw('sum(commission) as total')]);
+        $programs = AffiliateProgram::withCount(['links as active_links_count' => fn ($q) => $q->where('status', 'active')])
+            ->orderBy('name')->get()
+            ->map(fn ($p) => [
+                'name' => $p->name,
+                'status' => $p->status,
+                'active_links' => $p->active_links_count,
+                'clicks' => $programClicks[$p->id] ?? 0,
+                'confirmed' => $programCommission->where('program_id', $p->id)->whereIn('status', ['approved', 'paid'])->sum(fn ($r) => (float) $r->total),
+                'pending' => $programCommission->where('program_id', $p->id)->where('status', 'pending')->sum(fn ($r) => (float) $r->total),
+            ]);
+
         $commission = AffiliateConversion::where('reported_at', '>=', $startLocal->toDateString());
 
         return view('livewire.studio.analytics', [
@@ -67,6 +91,7 @@ class Analytics extends Component
             'aiCost' => AiUsageLog::where('created_at', '>=', $startUtc)->sum('cost_idr'),
             'aiCount' => AiGeneration::where('created_at', '>=', $startUtc)->count(),
             'ga4' => SiteSetting::get('ga4_measurement_id'),
+            'programs' => $programs,
         ]);
     }
 }

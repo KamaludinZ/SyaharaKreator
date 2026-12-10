@@ -21,7 +21,7 @@ class Article extends Model
 
     protected $fillable = [
         'category_id', 'author_id', 'cover_media_id', 'type', 'title', 'slug', 'excerpt', 'body',
-        'status', 'published_at', 'approved_by', 'version',
+        'status', 'published_at', 'approved_by', 'version', 'planned_at', 'assigned_to',
     ];
 
     protected function casts(): array
@@ -30,6 +30,7 @@ class Article extends Model
             'status' => ArticleStatus::class,
             'type' => ArticleType::class,
             'published_at' => 'datetime',
+            'planned_at' => 'date',
             'version' => 'integer',
         ];
     }
@@ -42,6 +43,11 @@ class Article extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     public function approver(): BelongsTo

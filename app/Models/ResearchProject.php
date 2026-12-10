@@ -27,4 +27,9 @@ class ResearchProject extends Model
     {
         return $this->hasMany(ResearchResult::class, 'project_id');
     }
+
+    public function competitors(): HasMany
+    {
+        return $this->hasMany(ResearchCompetitor::class, 'project_id');
+    }
 }

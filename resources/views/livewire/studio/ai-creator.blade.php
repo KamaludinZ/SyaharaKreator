@@ -129,6 +129,11 @@
                     </div>
                     <div><label class="label" for="f-perf">Data performa (opsional)</label><textarea id="f-perf" wire:model="form.performance" rows="4" class="input" placeholder="Tempel angka dari GA4 / Search Console: klik, impresi, posisi, kata kunci."></textarea></div>
                     @break
+                @case(\App\Modules\AI\AiTask::Competitor)
+                    <div><label class="label" for="f-comp">Nama pesaing</label><input id="f-comp" wire:model="form.competitor" class="input">@error('form.competitor')<p class="field-error">{{ $message }}</p>@enderror</div>
+                    <div><label class="label" for="f-topic2">Topik/niche kita (opsional)</label><input id="f-topic2" wire:model="form.our_topic" class="input"></div>
+                    <div><label class="label" for="f-cc">Konten pesaing</label><textarea id="f-cc" wire:model="form.competitor_content" rows="8" class="input" placeholder="Salin-tempel isi artikel/halaman pesaing yang ingin dianalisis."></textarea>@error('form.competitor_content')<p class="field-error">{{ $message }}</p>@enderror</div>
+                    @break
             @endswitch
 
             <button type="submit" class="btn btn-primary w-full" wire:loading.attr="disabled" wire:target="generate">

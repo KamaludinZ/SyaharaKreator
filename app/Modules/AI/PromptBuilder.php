@@ -41,6 +41,9 @@ class PromptBuilder
                     ? $this->productData(Product::with(['brand', 'category', 'attributes', 'latestPrice', 'sources'])->find($input['product_id']))
                     : '')
                 .$this->section('Catatan tambahan', $input['notes'] ?? ''),
+            AiTask::Competitor => $this->section('Nama pesaing', $input['competitor'] ?? '')
+                .$this->section('Topik/niche kita', $input['our_topic'] ?? '')
+                .$this->section('Konten pesaing (ditempel admin, untuk dianalisis — bukan untuk disalin)', $input['competitor_content'] ?? ''),
             AiTask::Refresh => $this->article($input['article_id'] ?? null, withDates: true)
                 .$this->section('Data performa (dari GA4/Search Console)', $input['performance'] ?? '', 'tidak ada'),
         };

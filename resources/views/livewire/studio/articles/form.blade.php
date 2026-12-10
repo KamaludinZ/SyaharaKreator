@@ -47,6 +47,21 @@
                     </select>
                 </div>
             </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="planned_at">Rencana tayang (kalender konten)</label>
+                    <input id="planned_at" type="date" wire:model="planned_at" class="input">
+                    @error('planned_at')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="label" for="assigned_to">Penanggung jawab</label>
+                    <select id="assigned_to" wire:model="assigned_to" class="input">
+                        <option value="">— Belum ditentukan —</option>
+                        @foreach ($team as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
+                    </select>
+                    @error('assigned_to')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
             <div>
                 <label class="label" for="excerpt">Ringkasan</label>
                 <textarea id="excerpt" wire:model="excerpt" rows="2" class="input" maxlength="500"></textarea>

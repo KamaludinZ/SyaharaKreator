@@ -71,6 +71,10 @@ Untuk AI, isi `ANTHROPIC_API_KEY` dan/atau `OPENAI_API_KEY` di `.env`, lalu jala
 3. Di AI Creator Studio, buka hasil yang selesai → pilih proyek → "Simpan ke Research". Hasil muncul di proyek.
 4. Coba tugas AI Comparison Writer, Social Writer, dan Content Refresh.
 5. Overview: kotak "Konten perlu diperbarui" muncul bila ada artikel lama atau harga produk yang sudah > 30 hari.
+6. Studio → Peluang Produk (owner/admin): urutan skor tertinggi, kolom saran tindakan. Login editor → harus ditolak (403).
+7. Research Center → proyek → tambah kompetitor (URL harus diawali http/https). Coba tugas AI Competitor Analysis.
+8. Buka artikel → isi "Rencana tayang" dan "Penanggung jawab" → simpan. Cek di Studio → Kalender Konten.
+9. Analytics: tabel "Perbandingan program affiliate" tampil per program.
 
 ## G. Analytics, Pengaturan, Pengguna (owner)
 

@@ -14,10 +14,12 @@
             // [label, route, hak akses, pola route aktif]
             ['Overview', 'studio.dashboard', null, 'studio.dashboard'],
             ['Artikel', 'studio.articles.index', 'manage-content', 'studio.articles.*'],
+            ['Kalender Konten', 'studio.calendar', 'manage-content', 'studio.calendar'],
             ['Media Library', 'studio.media', 'manage-content', 'studio.media'],
             ['Research Center', 'studio.research', 'manage-content', 'studio.research'],
             ['AI Creator Studio', 'studio.ai', 'manage-content', 'studio.ai'],
             ['Produk', 'studio.products.index', 'manage-catalog', 'studio.products.*'],
+            ['Peluang Produk', 'studio.opportunities', 'manage-catalog', 'studio.opportunities'],
             ['Kategori', 'studio.categories', 'manage-catalog', 'studio.categories'],
             ['Brand', 'studio.brands', 'manage-catalog', 'studio.brands'],
             ['Kelola Affiliate', 'studio.affiliate', 'manage-catalog', 'studio.affiliate'],
