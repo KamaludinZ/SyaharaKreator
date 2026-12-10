@@ -33,6 +33,10 @@ Arahkan `A record` untuk `syahara.my.id` (dan `www` bila dipakai) ke IP VPS.
 | `DB_PASSWORD` | password acak yang kuat |
 | `SYAHARA_CONTACT_EMAIL` | email kontak publik |
 | `LOG_CHANNEL` | `stderr` (agar log tampil di Coolify) |
+| `ANTHROPIC_API_KEY` | API key Claude dari console.anthropic.com (rahasia) |
+| `OPENAI_API_KEY` | API key OpenAI dari platform.openai.com (rahasia) |
+| `AI_MONTHLY_BUDGET_IDR` | batas biaya AI per bulan, mis. `200000` |
+| `AI_USD_TO_IDR` | kurs perkiraan, mis. `16500` |
 
 5. Deploy. Migrasi database berjalan otomatis saat container `app` start.
 6. Setelah deploy pertama, buka terminal container `app` di Coolify lalu jalankan:
