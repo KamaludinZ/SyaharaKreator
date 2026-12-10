@@ -5,11 +5,13 @@ namespace App\Modules\Analytics;
 use App\Models\AffiliateClick;
 use App\Models\ClickDailyStat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Menghitung klik affiliate per hari (WIB) untuk rentang tertentu.
  * Hari yang sudah direkap memakai tabel click_daily_stats; hari yang belum
- * direkap (mis. hari ini) dihitung langsung dari data klik mentah.
+ * direkap (mis. hari ini) dihitung langsung dari data klik mentah — dijumlahkan
+ * di database (GROUP BY), jadi tetap cepat walau kliknya ratusan ribu.
  */
 class ClickReport
 {
@@ -29,40 +31,57 @@ class ClickReport
             $this->daily[$d->toDateString()] = 0;
         }
 
-        $stats = ClickDailyStat::where('date', '>=', $start->toDateString())->get(['date', 'link_id', 'clicks']);
+        // Hari yang sudah direkap.
         $covered = [];
-        foreach ($stats as $row) {
+        $statsBase = ClickDailyStat::where('date', '>=', $start->toDateString());
+        foreach ((clone $statsBase)->groupBy('date')->toBase()->get(['date', DB::raw('sum(clicks) as total')]) as $row) {
             $date = substr((string) $row->date, 0, 10);
-            if (! array_key_exists($date, $this->daily)) {
-                continue;
+            if (array_key_exists($date, $this->daily)) {
+                $covered[] = $date;
+                $this->daily[$date] += (int) $row->total;
             }
-            $covered[$date] = true;
-            $this->add($date, $row->link_id, (int) $row->clicks);
+        }
+        if ($covered !== []) {
+            foreach ((clone $statsBase)->whereIn('date', $covered)->groupBy('link_id')->toBase()->get(['link_id', DB::raw('sum(clicks) as total')]) as $row) {
+                $this->perLink[$row->link_id] = (int) $row->total;
+            }
         }
 
-        $uncovered = array_keys(array_diff_key($this->daily, $covered));
+        $uncovered = array_values(array_diff(array_keys($this->daily), $covered));
         if ($uncovered === []) {
             return;
         }
 
+        // Hari yang belum direkap: dijumlahkan langsung dari klik mentah di database.
         $from = Carbon::parse($uncovered[0], $tz)->startOfDay()->utc();
-        AffiliateClick::where('clicked_at', '>=', $from)
-            ->select(['affiliate_link_id', 'clicked_at'])
-            ->orderBy('id')
-            ->chunk(2000, function ($clicks) use ($tz, $covered) {
-                foreach ($clicks as $click) {
-                    $date = $click->clicked_at->copy()->timezone($tz)->toDateString();
-                    if (array_key_exists($date, $this->daily) && ! isset($covered[$date])) {
-                        $this->add($date, $click->affiliate_link_id, 1);
-                    }
-                }
-            });
+        $localDate = self::localDateExpression('clicked_at', $today->getOffset());
+        $raw = AffiliateClick::where('clicked_at', '>=', $from)
+            ->when($covered !== [], fn ($q) => $q->whereNotIn(DB::raw($localDate), $covered));
+
+        foreach ((clone $raw)->groupBy(DB::raw($localDate))->toBase()->get([DB::raw("{$localDate} as local_date"), DB::raw('count(*) as total')]) as $row) {
+            $date = substr((string) $row->local_date, 0, 10);
+            if (array_key_exists($date, $this->daily)) {
+                $this->daily[$date] += (int) $row->total;
+            }
+        }
+        foreach ((clone $raw)->groupBy('affiliate_link_id')->toBase()->get(['affiliate_link_id', DB::raw('count(*) as total')]) as $row) {
+            $this->perLink[$row->affiliate_link_id] = ($this->perLink[$row->affiliate_link_id] ?? 0) + (int) $row->total;
+        }
     }
 
-    private function add(string $date, string $linkId, int $count): void
+    /**
+     * Ekspresi SQL tanggal lokal dari kolom waktu UTC. Offset tetap (WIB tidak memakai DST).
+     * Nilai offset berasal dari kode, bukan dari input pengguna.
+     */
+    public static function localDateExpression(string $column, int $offsetSeconds): string
     {
-        $this->daily[$date] += $count;
-        $this->perLink[$linkId] = ($this->perLink[$linkId] ?? 0) + $count;
+        $offset = (int) $offsetSeconds;
+
+        return match (DB::connection()->getDriverName()) {
+            'pgsql' => "cast({$column} + interval '{$offset} seconds' as date)",
+            'mysql', 'mariadb' => "date(date_add({$column}, interval {$offset} second))",
+            default => "date({$column}, '".($offset >= 0 ? '+' : '')."{$offset} seconds')",
+        };
     }
 
     public function total(): int

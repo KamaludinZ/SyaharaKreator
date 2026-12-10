@@ -30,7 +30,7 @@ class Users extends Component
 
     public string $password = '';
 
-    public function bootUsers(): void
+    public function boot(): void
     {
         Gate::authorize('manage-users');
     }

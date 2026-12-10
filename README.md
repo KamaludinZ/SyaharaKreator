@@ -42,6 +42,7 @@ Fitur AI berjalan lewat antrean, jadi jalankan juga `php artisan queue:work` di 
 - [`docs/PANDUAN-UJI-MANUAL.md`](docs/PANDUAN-UJI-MANUAL.md) — langkah mencoba semua fitur.
 - [`docs/CHECKLIST-PELUNCURAN.md`](docs/CHECKLIST-PELUNCURAN.md) — daftar periksa sebelum go-live (+ `php artisan syahara:cek-kesiapan`).
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — deploy ke Hostinger VPS + Coolify, backup & restore.
+- [`docs/LAPORAN-VERIFIKASI.md`](docs/LAPORAN-VERIFIKASI.md) — hasil uji keamanan, kinerja, ketahanan, dan browser.
 
 ## Menjalankan dengan Docker
 

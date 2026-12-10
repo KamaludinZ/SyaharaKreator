@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class SeoController extends Controller
 {
@@ -16,13 +17,13 @@ class SeoController extends Controller
         $urls = collect([
             ['loc' => route('home'), 'lastmod' => null],
         ])->merge(
-            Category::active()->get()->map(fn ($c) => ['loc' => route('category.show', $c->slug), 'lastmod' => $c->updated_at])
+            Category::active()->get(['slug', 'updated_at'])->map(fn ($c) => ['loc' => route('category.show', $c->slug), 'lastmod' => $c->updated_at])
         )->merge(
-            Product::published()->get()->map(fn ($p) => ['loc' => route('product.show', $p->slug), 'lastmod' => $p->updated_at])
+            Product::published()->toBase()->get(['slug', 'updated_at'])->map(fn ($p) => ['loc' => route('product.show', $p->slug), 'lastmod' => $p->updated_at ? Carbon::parse($p->updated_at) : null])
         )->merge(
             Article::live()->whereDoesntHave('seo', fn ($q) => $q->where('noindex', true))
                 ->where(fn ($q) => $q->whereDoesntHave('seo')->orWhereHas('seo', fn ($s) => $s->whereNull('canonical_url')))
-                ->get()->map(fn ($a) => ['loc' => route('article.show', $a->slug), 'lastmod' => $a->updated_at])
+                ->toBase()->get(['articles.slug', 'articles.updated_at'])->map(fn ($a) => ['loc' => route('article.show', $a->slug), 'lastmod' => $a->updated_at ? Carbon::parse($a->updated_at) : null])
         )->merge(
             collect(['article.index', 'about', 'contact', 'privacy', 'disclaimer', 'terms'])->map(fn ($r) => ['loc' => route($r), 'lastmod' => null])
         );

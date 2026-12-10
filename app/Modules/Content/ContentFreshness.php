@@ -19,25 +19,26 @@ class ContentFreshness
         $articleBefore = now()->subDays(self::ARTICLE_DAYS);
         $priceBefore = now()->subDays(self::PRICE_DAYS);
 
-        return Article::where('status', ArticleStatus::Published)
-            ->with('products.latestPrice')
-            ->oldest('updated_at')
-            ->limit(500)
-            ->get()
-            ->map(function (Article $article) use ($articleBefore, $priceBefore) {
-                $reasons = [];
-                if ($article->updated_at->lt($articleBefore)) {
-                    $reasons[] = 'tidak diubah > '.self::ARTICLE_DAYS.' hari';
-                }
-                $stale = $article->products->filter(fn ($p) => ! $p->latestPrice || $p->latestPrice->checked_at->lt($priceBefore));
-                if ($stale->isNotEmpty()) {
-                    $reasons[] = 'harga belum dicek > '.self::PRICE_DAYS.' hari: '.$stale->pluck('name')->implode(', ');
-                }
+        // Produk yang tidak punya harga yang dicek dalam 30 hari terakhir (dihitung di database).
+        $stalePrice = fn ($q) => $q->whereDoesntHave('prices', fn ($p) => $p->where('checked_at', '>=', $priceBefore));
 
-                return ['article' => $article, 'reasons' => $reasons];
-            })
-            ->filter(fn ($row) => $row['reasons'] !== [])
-            ->take($limit)
-            ->values();
+        $articles = Article::where('status', ArticleStatus::Published)
+            ->where(fn ($q) => $q->where('updated_at', '<', $articleBefore)->orWhereHas('products', $stalePrice))
+            ->with(['products' => $stalePrice])
+            ->oldest('updated_at')
+            ->limit($limit)
+            ->get(['id', 'title', 'slug', 'updated_at']);
+
+        return $articles->map(function (Article $article) use ($articleBefore) {
+            $reasons = [];
+            if ($article->updated_at->lt($articleBefore)) {
+                $reasons[] = 'tidak diubah > '.self::ARTICLE_DAYS.' hari';
+            }
+            if ($article->products->isNotEmpty()) {
+                $reasons[] = 'harga belum dicek > '.self::PRICE_DAYS.' hari: '.$article->products->pluck('name')->implode(', ');
+            }
+
+            return ['article' => $article, 'reasons' => $reasons];
+        })->values();
     }
 }

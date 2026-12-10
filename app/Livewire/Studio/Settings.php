@@ -29,7 +29,7 @@ class Settings extends Component
 
     public bool $adsense_enabled = false;
 
-    public function bootSettings(): void
+    public function boot(): void
     {
         Gate::authorize('manage-settings');
     }

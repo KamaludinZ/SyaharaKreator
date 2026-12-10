@@ -27,7 +27,7 @@ class Analytics extends Component
     #[Url(as: 'hari')]
     public int $days = 30;
 
-    public function bootAnalytics(): void
+    public function boot(): void
     {
         Gate::authorize('manage-settings');
     }
