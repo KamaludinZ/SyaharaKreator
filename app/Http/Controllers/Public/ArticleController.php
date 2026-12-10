@@ -29,7 +29,7 @@ class ArticleController extends Controller
             $product->activeAffiliateLinks->filter(fn ($l) => $guard->isAllowed($l->affiliate_url, $l->program))->values()
         ));
 
-        $related = Article::live()->whereKeyNot($article->id)
+        $related = Article::live()->with('cover')->whereKeyNot($article->id)
             ->when($article->category_id, fn ($q) => $q->where('category_id', $article->category_id))
             ->latest('published_at')->limit(3)->get();
 

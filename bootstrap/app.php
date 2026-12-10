@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Sebelum menampilkan 404, cek apakah alamat ini sudah dipindah (redirect 301).
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if (! $request->isMethod('GET') || $request->is('studio*', 'livewire*')) {
+            if (! in_array($request->method(), ['GET', 'HEAD'], true) || $request->is('studio*', 'livewire*')) {
                 return null;
             }
 

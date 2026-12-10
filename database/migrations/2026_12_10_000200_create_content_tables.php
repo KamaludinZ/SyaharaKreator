@@ -66,9 +66,10 @@ return new class extends Migration
         });
 
         Schema::create('article_tags', function (Blueprint $table) {
+            $table->ulid('id')->primary();
             $table->foreignUlid('article_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('tag_id')->constrained()->cascadeOnDelete();
-            $table->primary(['article_id', 'tag_id']);
+            $table->unique(['article_id', 'tag_id']);
         });
 
         Schema::create('seo_metadata', function (Blueprint $table) {

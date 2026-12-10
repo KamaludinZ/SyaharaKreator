@@ -84,6 +84,12 @@ class MediaLibrary extends Component
             return;
         }
 
+        if (Article::whereLike('body', '%'.$media->file_path.'%')->exists()) {
+            $this->notify('Gambar ini dipakai di dalam isi artikel, jadi tidak dihapus.', 'error');
+
+            return;
+        }
+
         Storage::disk($media->disk)->delete($media->file_path);
         ActivityLog::record('media.deleted', $media);
         $media->delete();

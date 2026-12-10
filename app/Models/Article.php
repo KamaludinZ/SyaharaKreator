@@ -68,7 +68,7 @@ class Article extends Model
 
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'article_tags');
+        return $this->belongsToMany(Tag::class, 'article_tags')->using(ArticleTag::class);
     }
 
     /** Artikel yang tampil di website: berstatus terbit dan waktu terbitnya sudah lewat. */

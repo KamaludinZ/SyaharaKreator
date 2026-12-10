@@ -106,6 +106,8 @@ class Form extends Component
 
     public function save()
     {
+        $this->slug = Str::lower(trim($this->slug));
+
         $data = $this->validate([
             'name' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'alpha_dash:ascii', 'max:220', Rule::unique('products', 'slug')->ignore($this->product?->id)],

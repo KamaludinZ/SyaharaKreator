@@ -73,6 +73,7 @@ class ArticleWorkflow
     public function unpublish(Article $article): void
     {
         Gate::authorize('publish-articles');
+        $this->requireStatus($article, [ArticleStatus::Published]);
         $article->update(['status' => ArticleStatus::Draft, 'approved_by' => null]);
         ActivityLog::record('article.unpublished', $article);
     }
@@ -80,6 +81,7 @@ class ArticleWorkflow
     public function archive(Article $article): void
     {
         Gate::authorize('publish-articles');
+        $this->requireStatus($article, [ArticleStatus::Draft, ArticleStatus::Review, ArticleStatus::Published]);
         $article->update(['status' => ArticleStatus::Archived]);
         ActivityLog::record('article.archived', $article);
     }
@@ -87,8 +89,17 @@ class ArticleWorkflow
     public function restoreToDraft(Article $article): void
     {
         Gate::authorize('publish-articles');
+        $this->requireStatus($article, [ArticleStatus::Archived]);
         $article->update(['status' => ArticleStatus::Draft, 'approved_by' => null]);
         ActivityLog::record('article.restored', $article);
+    }
+
+    /** @param  array<int, ArticleStatus>  $allowed */
+    private function requireStatus(Article $article, array $allowed): void
+    {
+        if (! in_array($article->status, $allowed, true)) {
+            throw ValidationException::withMessages(['status' => 'Aksi ini tidak berlaku untuk artikel berstatus '.$article->status->label().'.']);
+        }
     }
 
     private function requireContent(Article $article): void

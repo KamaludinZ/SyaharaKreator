@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -64,10 +65,14 @@ class Form extends Component
 
     public bool $preview = false;
 
+    /** Versi artikel saat form dibuka; dipakai untuk mendeteksi perubahan oleh orang lain. */
+    public int $loadedVersion = 0;
+
     public function mount(?Article $article = null): void
     {
         if ($article?->exists) {
             $this->article = $article;
+            $this->loadedVersion = (int) $article->version;
             $this->fill($article->only(['title', 'slug', 'category_id', 'cover_media_id']));
             $this->type = $article->type->value;
             $this->excerpt = (string) $article->excerpt;
@@ -102,6 +107,14 @@ class Form extends Component
     public function save(ArticleWorkflow $workflow)
     {
         abort_unless($this->canEdit(), 403);
+
+        if ($this->article && (int) $this->article->fresh()->version !== $this->loadedVersion) {
+            throw ValidationException::withMessages([
+                'status' => 'Artikel ini sudah diubah orang lain sejak Anda membukanya. Muat ulang halaman agar perubahan mereka tidak tertimpa.',
+            ]);
+        }
+
+        $this->slug = Str::lower(trim($this->slug));
 
         $data = $this->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -149,7 +162,9 @@ class Form extends Component
             ]);
 
             $tagIds = collect(explode(',', (string) $data['tags']))
-                ->map(fn ($t) => trim($t))->filter()->unique(fn ($t) => Str::slug($t))
+                ->map(fn ($t) => trim($t))
+                ->filter(fn ($t) => $t !== '' && Str::slug($t) !== '')
+                ->unique(fn ($t) => Str::slug($t))
                 ->map(fn ($t) => Tag::firstOrCreate(['slug' => Str::slug($t)], ['name' => $t])->id);
             $this->article->tags()->sync($tagIds);
 
@@ -161,6 +176,7 @@ class Form extends Component
             Redirect::record(route('article.show', $oldSlug), route('article.show', $this->article->slug));
         }
 
+        $this->loadedVersion = (int) $this->article->version;
         ActivityLog::record($isNew ? 'article.created' : 'article.updated', $this->article);
 
         if ($isNew) {
@@ -174,6 +190,7 @@ class Form extends Component
 
     public function submitForReview(ArticleWorkflow $workflow): void
     {
+        abort_unless($this->article, 404);
         $this->save($workflow);
         $workflow->submitForReview($this->article);
         $this->notify('Artikel diajukan untuk review. Admin/owner akan memeriksa sebelum terbit.');
@@ -181,6 +198,7 @@ class Form extends Component
 
     public function publish(ArticleWorkflow $workflow): void
     {
+        abort_unless($this->article, 404);
         Gate::authorize('publish-articles');
         $this->validate(['publish_at' => ['nullable', 'date_format:Y-m-d\TH:i']], attributes: ['publish_at' => 'jadwal terbit']);
 
@@ -199,25 +217,28 @@ class Form extends Component
 
     public function unpublish(ArticleWorkflow $workflow): void
     {
+        abort_unless($this->article, 404);
         $workflow->unpublish($this->article);
         $this->notify('Artikel ditarik dari website dan kembali menjadi draf.');
     }
 
     public function archive(ArticleWorkflow $workflow): void
     {
+        abort_unless($this->article, 404);
         $workflow->archive($this->article);
         $this->notify('Artikel diarsipkan.');
     }
 
     public function restoreToDraft(ArticleWorkflow $workflow): void
     {
+        abort_unless($this->article, 404);
         $workflow->restoreToDraft($this->article);
         $this->notify('Artikel dikembalikan menjadi draf.');
     }
 
     public function restoreVersion(string $versionId): void
     {
-        abort_unless($this->canEdit(), 403);
+        abort_unless($this->article && $this->canEdit(), 403);
         $version = $this->article->versions()->findOrFail($versionId);
         $this->title = $version->title;
         $this->body = (string) $version->body;
