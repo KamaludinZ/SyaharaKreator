@@ -32,6 +32,10 @@ class DemoSeeder extends Seeder
         User::firstOrCreate(['email' => 'owner@example.test'], [
             'name' => 'Owner Demo', 'password' => 'password-demo-123', 'role' => UserRole::Owner, 'status' => ActiveStatus::Active,
         ]);
+        // Akun editor untuk mencoba pembatasan hak akses.
+        User::firstOrCreate(['email' => 'editor@example.test'], [
+            'name' => 'Editor Demo', 'password' => 'password-demo-123', 'role' => UserRole::Editor, 'status' => ActiveStatus::Active,
+        ]);
 
         $program = AffiliateProgram::where('name', 'Shopee Affiliate')->first();
         $brand = Brand::firstOrCreate(['slug' => 'merek-contoh'], ['name' => 'Merek Contoh']);

@@ -10,7 +10,7 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 | 3 — Affiliate | Program, link manager, redirect aman, click tracking, laporan komisi | ✅ Selesai (PR ketiga) |
 | 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ✅ Selesai (PR keempat) |
 | 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ✅ Selesai (PR kelima) |
-| 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ⏳ |
+| 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ✅ Kode & dokumen siap (PR keenam). Domain, SSL, konten awal: dikerjakan pemilik saat deploy |
 
 ## Yang sudah dibangun (PR pertama)
 
@@ -70,6 +70,12 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - **Pengguna** (`/studio/pengguna`, hanya owner): tambah akun tim, ubah peran, nonaktifkan akun. Selalu ada minimal satu owner aktif.
 - **Header keamanan** di semua halaman (nosniff, anti-iframe, referrer, permissions, HSTS di production).
 - Overview Studio kini menampilkan jumlah artikel dan biaya AI bulan ini.
+
+## Yang dibangun di Sprint 6 (PR keenam)
+
+- Perintah `php artisan syahara:cek-kesiapan`: memeriksa konfigurasi production, akun owner, sisa data contoh, dan pengaturan.
+- [`CHECKLIST-PELUNCURAN.md`](CHECKLIST-PELUNCURAN.md), [`PANDUAN-UJI-MANUAL.md`](PANDUAN-UJI-MANUAL.md), panduan backup & restore di `DEPLOYMENT.md`.
+- Akun demo editor (`editor@example.test`) untuk menguji hak akses.
 
 ## Hasil code review PR pertama (10 Des 2026)
 
