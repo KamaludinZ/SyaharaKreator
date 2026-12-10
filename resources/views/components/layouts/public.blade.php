@@ -30,7 +30,22 @@
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
     {{ $head ?? '' }}
+    @php
+        $gsc = \App\Models\SiteSetting::get('gsc_verification');
+        $ga4 = \App\Models\SiteSetting::get('ga4_measurement_id');
+        $adsClient = \App\Models\SiteSetting::get('adsense_enabled') === '1' ? \App\Models\SiteSetting::get('adsense_client') : null;
+    @endphp
+    @if ($gsc)<meta name="google-site-verification" content="{{ $gsc }}">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (app()->isProduction())
+        @if ($ga4 && preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4))
+            <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
+            <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',@json($ga4));</script>
+        @endif
+        @if ($adsClient && preg_match('/^ca-pub-\d{10,20}$/', $adsClient))
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsClient }}" crossorigin="anonymous"></script>
+        @endif
+    @endif
 </head>
 <body class="flex min-h-screen flex-col bg-white text-slate-800 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:p-2">Lewati ke konten</a>

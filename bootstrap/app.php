@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\SecurityHeaders;
 use App\Models\Redirect;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['active' => EnsureActiveUser::class]);
         $middleware->redirectUsersTo(fn () => route('studio.dashboard'));
         $middleware->trustProxies(at: '*');
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Sebelum menampilkan 404, cek apakah alamat ini sudah dipindah (redirect 301).

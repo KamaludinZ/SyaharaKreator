@@ -9,7 +9,7 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 | 2 — CMS & SEO | Editor artikel, versi artikel, media library, metadata, schema, internal link | ✅ Selesai (PR kedua) |
 | 3 — Affiliate | Program, link manager, redirect aman, click tracking, laporan komisi | ✅ Selesai (PR ketiga) |
 | 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ✅ Selesai (PR keempat) |
-| 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ⏳ |
+| 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ✅ Selesai (PR kelima) |
 | 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ⏳ |
 
 ## Yang sudah dibangun (PR pertama)
@@ -60,6 +60,16 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - Setiap permintaan tercatat: provider, model, versi prompt, token, perkiraan biaya (USD & Rupiah), status, dan error.
 - Proses AI berjalan di antrean (worker), jadi halaman tidak macet. Kegagalan AI tidak pernah menghapus draf.
 - Editor hanya melihat riwayat AI miliknya; owner/admin melihat semua.
+
+## Yang dibangun di Sprint 5 (PR kelima)
+
+- **Analytics** (`/studio/analytics`, owner/admin): klik affiliate per hari (WIB) untuk 7/30/90 hari, link terlaris,
+  komisi dari laporan resmi, status artikel, dan biaya AI. Data pengunjung tetap dilihat di Google Analytics 4.
+- **Pengaturan** (`/studio/pengaturan`, owner/admin): email kontak, GA4 Measurement ID, kode verifikasi Search Console,
+  ID AdSense + tombol aktif/nonaktif iklan. `/ads.txt` dibuat otomatis. Script GA4/AdSense hanya dipasang di production.
+- **Pengguna** (`/studio/pengguna`, hanya owner): tambah akun tim, ubah peran, nonaktifkan akun. Selalu ada minimal satu owner aktif.
+- **Header keamanan** di semua halaman (nosniff, anti-iframe, referrer, permissions, HSTS di production).
+- Overview Studio kini menampilkan jumlah artikel dan biaya AI bulan ini.
 
 ## Hasil code review PR pertama (10 Des 2026)
 

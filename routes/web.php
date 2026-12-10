@@ -25,6 +25,7 @@ Route::view('/ketentuan', 'public.pages.terms')->name('terms');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/ads.txt', [SeoController::class, 'adsTxt'])->name('ads-txt');
 
 // --- Login ---
 Route::middleware('guest')->group(function () {

@@ -24,4 +24,11 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(
         Route::livewire('/program-affiliate', Studio\AffiliatePrograms::class)->name('programs');
         Route::livewire('/affiliate', Studio\AffiliateManager::class)->name('affiliate');
     });
+
+    Route::middleware('can:manage-settings')->group(function () {
+        Route::livewire('/analytics', Studio\Analytics::class)->name('analytics');
+        Route::livewire('/pengaturan', Studio\Settings::class)->name('settings');
+    });
+
+    Route::livewire('/pengguna', Studio\Users::class)->middleware('can:manage-users')->name('users');
 });

@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Studio;
 
+use App\Enums\ArticleStatus;
 use App\Enums\PublishStatus;
 use App\Models\AffiliateClick;
 use App\Models\AffiliateLink;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Product;
+use App\Modules\AI\AiBudget;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -15,7 +18,7 @@ use Livewire\Component;
 #[Title('Overview')]
 class Dashboard extends Component
 {
-    public function render()
+    public function render(AiBudget $budget)
     {
         return view('livewire.studio.dashboard', [
             'stats' => [
@@ -24,7 +27,12 @@ class Dashboard extends Component
                 'Kategori' => Category::count(),
                 'Link affiliate' => AffiliateLink::count(),
                 'Klik 30 hari' => AffiliateClick::where('clicked_at', '>=', now()->subDays(30))->count(),
+                'Artikel terbit' => Article::where('status', ArticleStatus::Published)->count(),
+                'Artikel menunggu review' => Article::where('status', ArticleStatus::Review)->count(),
+                'Draf artikel' => Article::where('status', ArticleStatus::Draft)->count(),
             ],
+            'aiSpent' => $budget->spentThisMonthIdr(),
+            'aiLimit' => $budget->limitIdr(),
             'recentProducts' => Product::latest('updated_at')->limit(5)->get(),
         ]);
     }

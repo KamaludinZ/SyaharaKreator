@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Models\Article;
 use App\Models\Product;
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-content', fn (User $user) => $user->isActive());
         // Menerbitkan = persetujuan manusia; hanya owner/admin.
         Gate::define('publish-articles', fn (User $user) => $user->isActive() && $user->role->canManageCatalog());
+        // Pengaturan situs & analytics: owner/admin. Kelola akun tim: hanya owner.
+        Gate::define('manage-settings', fn (User $user) => $user->isActive() && $user->role->canManageCatalog());
+        Gate::define('manage-users', fn (User $user) => $user->isActive() && $user->role === UserRole::Owner);
 
         Relation::morphMap([
             'article' => Article::class,
