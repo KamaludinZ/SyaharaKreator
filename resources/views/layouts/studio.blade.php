@@ -15,6 +15,7 @@
             ['Overview', 'studio.dashboard', null, 'studio.dashboard'],
             ['Artikel', 'studio.articles.index', 'manage-content', 'studio.articles.*'],
             ['Media Library', 'studio.media', 'manage-content', 'studio.media'],
+            ['Research Center', 'studio.research', 'manage-content', 'studio.research'],
             ['AI Creator Studio', 'studio.ai', 'manage-content', 'studio.ai'],
             ['Produk', 'studio.products.index', 'manage-catalog', 'studio.products.*'],
             ['Kategori', 'studio.categories', 'manage-catalog', 'studio.categories'],
@@ -25,7 +26,6 @@
             ['Pengaturan', 'studio.settings', 'manage-settings', 'studio.settings'],
             ['Pengguna', 'studio.users', 'manage-users', 'studio.users'],
         ];
-        $soon = ['Research Center'];
     @endphp
 
     <div class="flex min-h-screen">
@@ -42,10 +42,6 @@
                             {{ $label }}
                         </a>
                     @endif
-                @endforeach
-                <p class="px-3 pt-6 pb-1 text-xs uppercase tracking-wider text-slate-400">Segera hadir</p>
-                @foreach ($soon as $label)
-                    <span class="block cursor-not-allowed px-3 py-1.5 text-slate-400">{{ $label }}</span>
                 @endforeach
             </nav>
         </aside>

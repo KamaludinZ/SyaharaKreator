@@ -13,6 +13,7 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(
         Route::livewire('/artikel/{article}/edit', Studio\Articles\Form::class)->name('articles.edit');
         Route::livewire('/media', Studio\MediaLibrary::class)->name('media');
         Route::livewire('/ai', Studio\AiCreator::class)->name('ai');
+        Route::livewire('/riset', Studio\Research::class)->name('research');
     });
 
     Route::middleware('can:manage-catalog')->group(function () {
