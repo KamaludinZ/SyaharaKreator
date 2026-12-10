@@ -11,6 +11,21 @@
         <a href="{{ route('studio.ai') }}" wire:navigate class="text-navy underline">Buka AI Creator Studio</a></p>
     <p class="text-xs text-slate-500">Klik affiliate adalah jumlah orang yang membuka tautan toko, bukan jumlah pembelian. Komisi asli hanya bisa dilihat di laporan resmi program affiliate.</p>
 
+    @if ($staleArticles->isNotEmpty())
+        <div class="card border-amber-200">
+            <h2 class="font-semibold text-navy">Konten perlu diperbarui</h2>
+            <p class="text-xs text-slate-500">Artikel terbit yang lama tidak diubah, atau harga produknya sudah lama tidak dicek. Gunakan "Content Refresh" di AI Creator Studio untuk saran pembaruan.</p>
+            <ul class="mt-3 divide-y divide-slate-100 text-sm">
+                @foreach ($staleArticles as $row)
+                    <li class="py-2" wire:key="s-{{ $row['article']->id }}">
+                        <a href="{{ route('studio.articles.edit', $row['article']) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $row['article']->title }}</a>
+                        <span class="block text-xs text-amber-700">{{ implode(' · ', $row['reasons']) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="card">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-navy">Produk terakhir diubah</h2>

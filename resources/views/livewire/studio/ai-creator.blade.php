@@ -77,6 +77,58 @@
                         @error('form.article_id')<p class="field-error">{{ $message }}</p>@enderror
                     </div>
                     @break
+                @case(\App\Modules\AI\AiTask::Comparison)
+                    <div>
+                        <p class="label">Pilih 2–4 produk dari katalog</p>
+                        <div class="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2 text-sm">
+                            @forelse ($products as $p)
+                                <label class="flex items-center gap-2"><input type="checkbox" wire:model="form.product_ids" value="{{ $p->id }}"> {{ $p->name }}</label>
+                            @empty
+                                <p class="text-slate-500">Belum ada produk di katalog.</p>
+                            @endforelse
+                        </div>
+                        @error('form.product_ids')<p class="field-error">{{ $message }}</p>@enderror
+                        @error('form.product_ids.*')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div><label class="label" for="f-focus">Fokus perbandingan (opsional)</label><input id="f-focus" wire:model="form.focus" class="input" placeholder="mis. untuk mengetik lama, budget terbatas"></div>
+                    @break
+                @case(\App\Modules\AI\AiTask::Social)
+                    <div>
+                        <label class="label" for="f-ch">Kanal</label>
+                        <select id="f-ch" wire:model="form.channel" class="input">
+                            <option value="">— Pilih kanal —</option>
+                            @foreach (\App\Modules\AI\AiTask::CHANNELS as $k => $label)<option value="{{ $k }}">{{ $label }}</option>@endforeach
+                        </select>
+                        @error('form.channel')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="label" for="f-sa">Artikel</label>
+                        <select id="f-sa" wire:model="form.article_id" class="input">
+                            <option value="">— Tidak ada —</option>
+                            @foreach ($articles as $a)<option value="{{ $a->id }}">{{ $a->title }}</option>@endforeach
+                        </select>
+                        @error('form.article_id')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="label" for="f-sp">Atau produk</label>
+                        <select id="f-sp" wire:model="form.product_id" class="input">
+                            <option value="">— Tidak ada —</option>
+                            @foreach ($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div><label class="label" for="f-sn">Catatan (opsional)</label><input id="f-sn" wire:model="form.notes" class="input" placeholder="mis. gaya santai, ajakan baca artikel"></div>
+                    @break
+                @case(\App\Modules\AI\AiTask::Refresh)
+                    <div>
+                        <label class="label" for="f-ra">Artikel yang ditinjau</label>
+                        <select id="f-ra" wire:model="form.article_id" class="input">
+                            <option value="">— Pilih artikel —</option>
+                            @foreach ($articles as $a)<option value="{{ $a->id }}">{{ $a->title }} ({{ $a->status->label() }})</option>@endforeach
+                        </select>
+                        @error('form.article_id')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                    <div><label class="label" for="f-perf">Data performa (opsional)</label><textarea id="f-perf" wire:model="form.performance" rows="4" class="input" placeholder="Tempel angka dari GA4 / Search Console: klik, impresi, posisi, kata kunci."></textarea></div>
+                    @break
             @endswitch
 
             <button type="submit" class="btn btn-primary w-full" wire:loading.attr="disabled" wire:target="generate">
@@ -114,6 +166,16 @@
                     @endif
                     @if ($current->output)
                         <div class="prose-syahara max-h-[36rem] overflow-y-auto rounded-lg border border-slate-200 p-4">{!! $current->outputHtml() !!}</div>
+                        @if ($current->status->value === 'succeeded')
+                            <form wire:submit="saveToResearch" class="flex flex-wrap items-center gap-2 text-sm">
+                                <select wire:model="researchProject" class="input w-auto" aria-label="Proyek riset">
+                                    <option value="">— Pilih proyek riset —</option>
+                                    @foreach ($researchProjects as $rp)<option value="{{ $rp->id }}">{{ $rp->name }}</option>@endforeach
+                                </select>
+                                <button class="btn-ghost">Simpan ke Research</button>
+                                @error('researchProject')<p class="field-error w-full">{{ $message }}</p>@enderror
+                            </form>
+                        @endif
                         <details>
                             <summary class="cursor-pointer text-sm text-slate-500">Lihat teks mentah (untuk disalin)</summary>
                             <textarea readonly rows="10" class="input mt-2 font-mono text-xs">{{ $current->output }}</textarea>

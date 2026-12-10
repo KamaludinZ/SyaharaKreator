@@ -64,6 +64,14 @@ Untuk AI, isi `ANTHROPIC_API_KEY` dan/atau `OPENAI_API_KEY` di `.env`, lalu jala
 5. Cek riwayat: tercatat model, token, dan biaya. Sebagai editor, Anda hanya melihat riwayat milik sendiri.
 6. Untuk menguji batas anggaran: ubah `AI_MONTHLY_BUDGET_IDR=1` di `.env` → permintaan baru ditolak.
 
+## F2. Fitur lanjutan
+
+1. Halaman kategori: centang "Bandingkan" pada 2–4 produk → tekan tombol "Bandingkan". Kolom tanpa data tampil "—".
+2. Studio → Research Center: buat proyek, tambah keyword. Isi volume tanpa sumber → harus ditolak.
+3. Di AI Creator Studio, buka hasil yang selesai → pilih proyek → "Simpan ke Research". Hasil muncul di proyek.
+4. Coba tugas AI Comparison Writer, Social Writer, dan Content Refresh.
+5. Overview: kotak "Konten perlu diperbarui" muncul bila ada artikel lama atau harga produk yang sudah > 30 hari.
+
 ## G. Analytics, Pengaturan, Pengguna (owner)
 
 1. Analytics: ganti rentang 7/30/90 hari.

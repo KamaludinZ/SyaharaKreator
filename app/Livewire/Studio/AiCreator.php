@@ -9,6 +9,7 @@ use App\Livewire\Concerns\RequiresContentAccess;
 use App\Models\AiGeneration;
 use App\Models\Article;
 use App\Models\Product;
+use App\Models\ResearchProject;
 use App\Modules\AI\AiBudget;
 use App\Modules\AI\AiProviderFactory;
 use App\Modules\AI\AiStudio;
@@ -44,7 +45,7 @@ class AiCreator extends Component
             $this->task = AiTask::Keyword->value;
         }
         $this->provider = (string) config('ai.default_provider');
-        $this->form = ['article_type' => ArticleType::Guide->value];
+        $this->form = ['article_type' => ArticleType::Guide->value, 'product_ids' => []];
     }
 
     public function updatedTask(): void
@@ -71,6 +72,7 @@ class AiCreator extends Component
             'form.topic' => 'topik', 'form.name' => 'nama produk', 'form.product_id' => 'produk',
             'form.keyword_cluster' => 'cluster keyword', 'form.title' => 'judul', 'form.brief' => 'brief',
             'form.article_id' => 'artikel', 'form.article_type' => 'jenis artikel',
+            'form.product_ids' => 'produk yang dibandingkan', 'form.channel' => 'kanal',
         ]);
 
         // Hanya simpan field milik tugas ini, apa adanya dari form.
@@ -82,6 +84,31 @@ class AiCreator extends Component
         $this->notify($generation->status->isPending()
             ? 'Permintaan dikirim ke AI. Hasil akan muncul otomatis di bawah.'
             : 'Permintaan AI selesai diproses.');
+    }
+
+    public ?string $researchProject = null;
+
+    /** Simpan hasil AI yang berhasil ke proyek di Research Center. */
+    public function saveToResearch(): void
+    {
+        $generation = $this->visibleGenerations()->where('status', GenerationStatus::Succeeded)->findOrFail($this->selected);
+        $this->validate(['researchProject' => ['required', 'exists:research_projects,id']], attributes: ['researchProject' => 'proyek riset']);
+
+        $project = ResearchProject::findOrFail($this->researchProject);
+        if ($project->results()->where('generation_id', $generation->id)->exists()) {
+            $this->notify('Hasil ini sudah tersimpan di proyek tersebut.', 'error');
+
+            return;
+        }
+
+        $project->results()->create([
+            'result_type' => $generation->task_type->value,
+            'title' => $generation->task_type->label().' · '.$generation->created_at->timezone(config('syahara.timezone'))->format('d/m/Y H:i'),
+            'data' => $generation->output,
+            'generation_id' => $generation->id,
+            'created_by' => auth()->id(),
+        ]);
+        $this->notify('Hasil disimpan ke proyek riset "'.$project->name.'".');
     }
 
     public function show(string $id): void
@@ -118,9 +145,10 @@ class AiCreator extends Component
             'spent' => $budget->spentThisMonthIdr(),
             'limit' => $budget->limitIdr(),
             'remaining' => $budget->remainingIdr(),
-            'articles' => $task === AiTask::SeoAudit ? Article::latest('updated_at')->limit(100)->get(['id', 'title', 'status']) : collect(),
-            'products' => $task === AiTask::Product ? Product::orderBy('name')->limit(300)->get(['id', 'name']) : collect(),
+            'articles' => in_array($task, [AiTask::SeoAudit, AiTask::Social, AiTask::Refresh], true) ? Article::latest('updated_at')->limit(100)->get(['id', 'title', 'status']) : collect(),
+            'products' => in_array($task, [AiTask::Product, AiTask::Comparison, AiTask::Social], true) ? Product::orderBy('name')->limit(300)->get(['id', 'name']) : collect(),
             'articleTypes' => ArticleType::cases(),
+            'researchProjects' => ResearchProject::where('status', 'active')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

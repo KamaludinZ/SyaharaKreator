@@ -31,11 +31,23 @@
         @if ($products->isEmpty())
             <p class="mt-8 text-slate-500">Belum ada produk di kategori ini.</p>
         @else
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($products as $product)
-                    <x-product-card :product="$product" />
-                @endforeach
-            </div>
+            <form action="{{ route('compare') }}" method="get" x-data="{ n: 0 }">
+                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($products as $product)
+                        <div class="flex flex-col gap-2">
+                            <x-product-card :product="$product" />
+                            <label class="flex items-center gap-2 text-sm text-slate-600">
+                                <input type="checkbox" name="p[]" value="{{ $product->slug }}"
+                                    @change="n += $event.target.checked ? 1 : -1"
+                                    :disabled="n >= {{ \App\Http\Controllers\Public\CompareController::MAX }} && ! $el.checked"> Bandingkan
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="sticky bottom-4 mt-6 flex justify-center" x-show="n >= 2" x-cloak>
+                    <button class="btn-primary shadow-lg">Bandingkan <span x-text="n"></span> produk</button>
+                </div>
+            </form>
             <div class="mt-8">{{ $products->links() }}</div>
         @endif
     </div>

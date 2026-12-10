@@ -27,6 +27,22 @@ class PromptBuilder
                 .$this->section('Sumber/data yang boleh dipakai', $input['sources'] ?? '', 'tidak ada — jangan menulis fakta spesifik')
                 .$this->section('Gaya penulisan', $input['style'] ?? ''),
             AiTask::SeoAudit => $this->article($input['article_id'] ?? null),
+            AiTask::Comparison => collect($input['product_ids'] ?? [])
+                ->map(fn ($id, $i) => '# Produk '.($i + 1)."\n".$this->productData(Product::with(['brand', 'category', 'attributes', 'latestPrice', 'sources'])->find($id)))
+                ->implode("\n")
+                .$this->section('Fokus perbandingan', $input['focus'] ?? ''),
+            AiTask::Social => $this->section('Kanal', AiTask::CHANNELS[$input['channel'] ?? ''] ?? '')
+                .(! empty($input['article_id'])
+                    ? $this->section('Artikel', ($a = Article::find($input['article_id']))?->title)
+                        .$this->section('Ringkasan artikel', $a?->excerpt ?: Str::limit((string) $a?->body, 3000))
+                        .$this->section('URL artikel', $a?->isLive() ? route('article.show', $a->slug) : null, 'belum terbit — gunakan [URL]')
+                    : '')
+                .(! empty($input['product_id'])
+                    ? $this->productData(Product::with(['brand', 'category', 'attributes', 'latestPrice', 'sources'])->find($input['product_id']))
+                    : '')
+                .$this->section('Catatan tambahan', $input['notes'] ?? ''),
+            AiTask::Refresh => $this->article($input['article_id'] ?? null, withDates: true)
+                .$this->section('Data performa (dari GA4/Search Console)', $input['performance'] ?? '', 'tidak ada'),
         };
 
         return Str::limit(trim($text), (int) config('ai.max_input_chars'), "\n\n[...dipotong karena terlalu panjang]");
@@ -50,22 +66,7 @@ class PromptBuilder
             : null;
 
         if ($product) {
-            $out .= $this->section('Nama produk', $product->name)
-                .$this->section('Brand', $product->brand?->name)
-                .$this->section('Kategori', $product->category?->name)
-                .$this->section('Ringkasan (dari katalog)', $product->summary)
-                .$this->section('Deskripsi (dari katalog)', $product->description);
-
-            $attrs = $product->attributes->map(fn ($a) => "- {$a->attribute_name}: {$a->attribute_value}")->implode("\n");
-            $out .= $this->section('Spesifikasi tercatat', $attrs, 'belum ada');
-
-            $price = $product->latestPrice;
-            $out .= $this->section('Harga tercatat', $price
-                ? $price->formatted().' (sumber: '.($price->source ?: '-').', dicek: '.$price->checked_at?->toDateString().')'
-                : null, 'belum ada data harga');
-
-            $sources = $product->sources->map(fn ($s) => '- '.$s->source_url.' (dicek: '.($s->checked_at?->toDateString() ?? '-').')')->implode("\n");
-            $out .= $this->section('Sumber', $sources);
+            $out .= $this->productData($product);
         } else {
             $out .= $this->section('Nama produk', $input['name'] ?? '');
         }
@@ -73,11 +74,48 @@ class PromptBuilder
         return $out.$this->section('Catatan tambahan dari admin', $input['notes'] ?? '');
     }
 
-    private function article(?string $id): string
+    private function productData(?Product $product): string
     {
-        $article = Article::with('seo')->findOrFail($id);
+        if (! $product) {
+            return "(produk tidak ditemukan)\n\n";
+        }
 
-        return $this->section('Judul', $article->title)
+        $out = $this->section('Nama produk', $product->name)
+                .$this->section('Brand', $product->brand?->name)
+                .$this->section('Kategori', $product->category?->name)
+                .$this->section('Ringkasan (dari katalog)', $product->summary)
+                .$this->section('Deskripsi (dari katalog)', $product->description);
+
+        $attrs = $product->attributes->map(fn ($a) => "- {$a->attribute_name}: {$a->attribute_value}")->implode("\n");
+        $out .= $this->section('Spesifikasi tercatat', $attrs, 'belum ada');
+
+        $price = $product->latestPrice;
+        $out .= $this->section('Harga tercatat', $price
+            ? $price->formatted().' (sumber: '.($price->source ?: '-').', dicek: '.$price->checked_at?->toDateString().')'
+            : null, 'belum ada data harga');
+
+        $sources = $product->sources->map(fn ($s) => '- '.$s->source_url.' (dicek: '.($s->checked_at?->toDateString() ?? '-').')')->implode("\n");
+        $out .= $this->section('Sumber', $sources);
+
+        return $out;
+    }
+
+    private function article(?string $id, bool $withDates = false): string
+    {
+        $article = Article::with(['seo', 'products.latestPrice'])->findOrFail($id);
+
+        $dates = '';
+        if ($withDates) {
+            $tz = config('syahara.timezone');
+            $dates = $this->section('Tanggal terbit', $article->published_at?->timezone($tz)->toDateString(), 'belum terbit')
+                .$this->section('Terakhir diubah', $article->updated_at?->timezone($tz)->toDateString())
+                .$this->section('Tanggal hari ini', now($tz)->toDateString())
+                .$this->section('Produk terkait & tanggal cek harga terakhir', $article->products
+                    ->map(fn ($p) => '- '.$p->name.': '.($p->latestPrice ? $p->latestPrice->formatted().' (dicek '.$p->latestPrice->checked_at?->toDateString().')' : 'belum ada harga'))
+                    ->implode("\n"), 'tidak ada');
+        }
+
+        return $dates.$this->section('Judul', $article->title)
             .$this->section('Meta title', $article->seo?->meta_title, '(kosong)')
             .$this->section('Meta description', $article->seo?->meta_description, '(kosong)')
             .$this->section('Focus keyword', $article->seo?->focus_keyword, '(kosong)')

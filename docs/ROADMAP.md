@@ -11,6 +11,7 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 | 4 — AI Studio | Provider abstraction, keyword assistant, product analyzer, brief, article writer, SEO audit | ✅ Selesai (PR keempat) |
 | 5 — Analytics & Quality | GA4/Search Console, dashboard, keamanan, performa | ✅ Selesai (PR kelima) |
 | 6 — Release | Konten awal, domain/SSL, backup, monitoring, launch checklist | ✅ Kode & dokumen siap (PR keenam). Domain, SSL, konten awal: dikerjakan pemilik saat deploy |
+| 7 — Fitur lanjutan (P1) | Perbandingan produk, Research Center, AI Comparison/Social/Refresh, pengingat pembaruan | ✅ Selesai (PR ketujuh) |
 
 ## Yang sudah dibangun (PR pertama)
 
@@ -76,6 +77,15 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - Perintah `php artisan syahara:cek-kesiapan`: memeriksa konfigurasi production, akun owner, sisa data contoh, dan pengaturan.
 - [`CHECKLIST-PELUNCURAN.md`](CHECKLIST-PELUNCURAN.md), [`PANDUAN-UJI-MANUAL.md`](PANDUAN-UJI-MANUAL.md), panduan backup & restore di `DEPLOYMENT.md`.
 - Akun demo editor (`editor@example.test`) untuk menguji hak akses.
+
+## Yang dibangun di Sprint 7 — fitur lanjutan P1 (PR ketujuh)
+
+- **Halaman Bandingkan** (`/bandingkan`): pilih 2–4 produk di halaman kategori, tampil tabel spesifikasi + harga (dengan sumber
+  & tanggal cek) hanya dari data katalog. Halaman ini `noindex`.
+- **Research Center** (`/studio/riset`): proyek riset berisi keyword (volume/difficulty wajib disertai sumber + tanggal),
+  catatan, dan hasil AI yang disimpan dari AI Creator Studio ("Simpan ke Research").
+- Tugas AI baru: **Comparison Writer**, **Social Writer** (Instagram, TikTok, Facebook, X, WhatsApp), **Content Refresh**.
+- **Pengingat pembaruan konten** di Overview: artikel terbit yang > 180 hari tidak diubah atau harga produknya > 30 hari tidak dicek.
 
 ## Hasil code review PR pertama (10 Des 2026)
 
