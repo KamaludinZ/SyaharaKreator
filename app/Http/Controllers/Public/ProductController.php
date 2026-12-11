@@ -20,6 +20,17 @@ class ProductController extends Controller
             ->filter(fn ($link) => $guard->isAllowed($link->affiliate_url, $link->program))
             ->values();
 
-        return view('public.product', ['product' => $product, 'links' => $links]);
+        // Produk serupa (kategori sama) untuk dibandingkan langsung.
+        $similar = $product->publicCategory()
+            ? Product::published()
+                ->where('category_id', $product->category_id)
+                ->whereKeyNot($product->getKey())
+                ->with(['latestPrice', 'brand'])
+                ->latest('updated_at')
+                ->limit(CompareController::MAX - 1)
+                ->get()
+            : collect();
+
+        return view('public.product', ['product' => $product, 'links' => $links, 'similar' => $similar]);
     }
 }

@@ -102,6 +102,54 @@
             </section>
         @endif
 
+        @if ($similar->isNotEmpty())
+            <section class="mt-12" id="bandingkan">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="eyebrow">Masih ragu?</p>
+                        <h2 class="mt-1 display text-2xl text-ink">Bandingkan dengan produk serupa</h2>
+                    </div>
+                    @if ($product->publicCategory())
+                        <a href="{{ route('category.show', $product->publicCategory()->slug) }}" class="text-sm font-semibold text-ink underline decoration-brand-orange decoration-2 underline-offset-4 hover:text-brand-orange">Lihat semua {{ $product->publicCategory()->name }} →</a>
+                    @endif
+                </div>
+                <form action="{{ route('compare') }}" method="get" class="mt-4" x-data="{ n: {{ $similar->count() }} }">
+                    <input type="hidden" name="p[]" value="{{ $product->slug }}">
+                    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <li class="flex items-center gap-3 rounded-xl border-2 border-ink bg-sun-100 p-3">
+                            <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-[10px] text-white" aria-hidden="true">✓</span>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold tracking-wide text-brand-orange uppercase">Sedang dilihat</p>
+                                <p class="line-clamp-2 text-sm leading-snug font-bold text-ink">{{ $product->name }}</p>
+                                @if ($product->latestPrice)<p class="text-xs text-slate-600">{{ $product->latestPrice->formatted() }}</p>@endif
+                            </div>
+                        </li>
+                        @foreach ($similar as $s)
+                            <li>
+                                <label class="flex h-full cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-ink/40 bg-white p-3 transition hover:border-ink has-checked:border-solid has-checked:border-ink">
+                                    <input type="checkbox" name="p[]" value="{{ $s->slug }}" checked class="h-5 w-5 shrink-0 accent-ink"
+                                        @change="n += $event.target.checked ? 1 : -1">
+                                    <span class="min-w-0">
+                                        @if ($s->brand)<span class="block text-[11px] font-bold tracking-wide text-slate-500 uppercase">{{ $s->brand->name }}</span>@endif
+                                        <span class="line-clamp-2 text-sm leading-snug font-bold text-ink">{{ $s->name }}</span>
+                                        @if ($s->latestPrice)
+                                            <span class="block text-xs text-slate-600">{{ $s->latestPrice->formatted() }} · dicek {{ $s->latestPrice->checked_at->timezone(config('syahara.timezone'))->translatedFormat('j M Y') }}</span>
+                                        @endif
+                                    </span>
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <button class="btn-primary" :disabled="n < 1" :class="n < 1 && 'opacity-50 pointer-events-none'">
+                            <span x-text="'Bandingkan ' + (n + 1) + ' produk'">Bandingkan {{ $similar->count() + 1 }} produk</span>
+                        </button>
+                        <span class="text-xs text-slate-500" x-show="n < 1" x-cloak>Centang minimal 1 produk lain.</span>
+                    </div>
+                </form>
+            </section>
+        @endif
+
         @if ($product->description)
             <section class="mt-12 max-w-3xl">
                 <h2 class="display text-2xl text-ink">Tentang produk ini</h2>
