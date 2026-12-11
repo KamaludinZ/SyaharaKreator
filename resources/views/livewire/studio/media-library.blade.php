@@ -28,7 +28,7 @@
                     @else
                         <p @class(['text-slate-600' => $m->alt_text, 'text-red-600' => ! $m->alt_text])>{{ $m->alt_text ?: 'Alt text kosong' }}</p>
                         <div class="flex justify-between">
-                            <button wire:click="edit('{{ $m->id }}')" class="text-navy hover:underline">Edit alt</button>
+                            <button wire:click="edit('{{ $m->id }}')" class="text-ink hover:underline">Edit alt</button>
                             <button wire:click="delete('{{ $m->id }}')" wire:confirm="Hapus gambar ini secara permanen?" class="text-red-600 hover:underline">Hapus</button>
                         </div>
                     @endif

@@ -8,5 +8,5 @@
         <li>Kami tidak mengaku telah menguji produk jika tidak benar-benar melakukannya.</li>
     </ul>
     <h2>Bagaimana kami mendapat penghasilan</h2>
-    <p>Situs ini dibiayai melalui tautan affiliate (misalnya Shopee Affiliate) dan, di masa mendatang, iklan. Lihat <a class="text-navy underline" href="{{ route('disclaimer') }}">Disclaimer &amp; Affiliate</a> untuk penjelasan lengkap.</p>
+    <p>Situs ini dibiayai melalui tautan affiliate (misalnya Shopee Affiliate) dan, di masa mendatang, iklan. Lihat <a class="text-ink underline" href="{{ route('disclaimer') }}">Disclaimer &amp; Affiliate</a> untuk penjelasan lengkap.</p>
 </x-legal-page>

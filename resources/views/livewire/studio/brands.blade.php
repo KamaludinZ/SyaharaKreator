@@ -1,7 +1,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
     <x-studio-notice :message="$notice" :type="$noticeType" />
     <form wire:submit="save" class="card space-y-4 self-start">
-        <h2 class="font-semibold text-navy">{{ $editingId ? 'Edit brand' : 'Brand baru' }}</h2>
+        <h2 class="font-bold text-ink">{{ $editingId ? 'Edit brand' : 'Brand baru' }}</h2>
         <div>
             <label class="label" for="name">Nama</label>
             <input id="name" wire:model.live.debounce.400ms="name" class="input">
@@ -31,7 +31,7 @@
                         <td class="py-2 font-medium">{{ $brand->name }}</td>
                         <td>{{ $brand->products_count }}</td>
                         <td class="space-x-2 text-right">
-                            <button wire:click="edit('{{ $brand->id }}')" class="text-navy hover:underline">Edit</button>
+                            <button wire:click="edit('{{ $brand->id }}')" class="text-ink hover:underline">Edit</button>
                             <button wire:click="delete('{{ $brand->id }}')" wire:confirm="Hapus brand {{ $brand->name }}?" class="text-red-600 hover:underline">Hapus</button>
                         </td>
                     </tr>

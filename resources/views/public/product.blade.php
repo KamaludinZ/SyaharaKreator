@@ -15,35 +15,41 @@
 
     <div class="mx-auto max-w-6xl px-4 py-10">
         <nav class="text-sm text-slate-500" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:underline">Beranda</a>
+            <a href="{{ route('home') }}" class="hover:text-brand-orange">Beranda</a>
             @if ($category)
-                / <a href="{{ route('category.show', $category->slug) }}" class="hover:underline">{{ $category->name }}</a>
+                / <a href="{{ route('category.show', $category->slug) }}" class="hover:text-brand-orange">{{ $category->name }}</a>
             @endif
             / <span>{{ $product->name }}</span>
         </nav>
 
-        <div class="mt-6 grid gap-10 md:grid-cols-2">
-            <div class="aspect-square overflow-hidden rounded-2xl bg-surface">
+        <div class="mt-6 grid gap-6 md:grid-cols-2 md:gap-10">
+            <div @class(['overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[5px_5px_0_var(--color-ink)]', 'aspect-square' => $product->image_url, 'h-32 md:aspect-square md:h-auto' => ! $product->image_url])>
                 @if ($product->image_url)
                     <img src="{{ $product->image_url }}" alt="{{ $product->name }}" width="600" height="600" class="h-full w-full object-cover">
                 @else
-                    <div class="grid h-full place-items-center text-slate-400">Belum ada gambar</div>
+                    <div class="bg-kawung-light grid h-full place-items-center">
+                        <span class="flex flex-col items-center gap-2 text-sm font-semibold text-slate-400"><x-logo-mark class="h-10 w-10 opacity-30 grayscale" /> Belum ada gambar</span>
+                    </div>
                 @endif
             </div>
 
             <div>
                 @if ($product->brand)
-                    <p class="text-sm font-semibold uppercase tracking-wide text-brand-green">{{ $product->brand->name }}</p>
+                    <p class="text-sm font-bold tracking-wide text-brand-orange uppercase">{{ $product->brand->name }}</p>
                 @endif
-                <h1 class="mt-1 text-3xl font-extrabold text-navy">{{ $product->name }}</h1>
+                <h1 class="mt-1 display text-4xl leading-[1.05] text-ink md:text-5xl">{{ $product->name }}</h1>
                 @if ($product->summary)
                     <p class="mt-3 text-slate-600">{{ $product->summary }}</p>
                 @endif
 
                 @if ($product->latestPrice)
-                    <div class="mt-6 rounded-xl bg-surface p-4">
-                        <p class="text-2xl font-bold text-navy">{{ $product->latestPrice->formatted() }}</p>
-                        <p class="mt-1 text-xs text-slate-500">
+                    {{-- "Nota harga": harga selalu tampil bersama sumber dan tanggal cek. --}}
+                    <div class="edge-receipt mt-6 bg-paper px-5 pt-4">
+                        <div class="flex items-center justify-between text-[11px] font-bold tracking-[0.14em] text-slate-500 uppercase">
+                            <span>Nota harga</span><span class="stamp normal-case tracking-normal">✓ sudah dicek</span>
+                        </div>
+                        <p class="display mt-2 text-4xl text-ink">{{ $product->latestPrice->formatted() }}</p>
+                        <p class="rule-dashed mt-3 pt-3 text-xs leading-relaxed text-slate-600">
                             Harga dicek {{ $product->latestPrice->checked_at->timezone(config('syahara.timezone'))->translatedFormat('j F Y') }}
                             dari {{ $product->latestPrice->source }}. Harga dapat berubah.
                         </p>
@@ -65,10 +71,10 @@
 
         @if ($product->attributes->isNotEmpty())
             <section class="mt-12">
-                <h2 class="text-xl font-bold text-navy">Spesifikasi</h2>
-                <dl class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
+                <h2 class="display text-2xl text-ink">Spesifikasi</h2>
+                <dl class="mt-4 divide-y divide-dashed divide-slate-300 overflow-hidden rounded-2xl border-2 border-ink">
                     @foreach ($product->attributes as $attribute)
-                        <div class="grid grid-cols-3 gap-4 px-4 py-3 text-sm odd:bg-surface">
+                        <div class="grid grid-cols-3 gap-4 px-4 py-3 text-sm odd:bg-paper">
                             <dt class="font-medium text-slate-600">{{ $attribute->attribute_name }}</dt>
                             <dd class="col-span-2">{{ $attribute->attribute_value }}</dd>
                         </div>
@@ -79,7 +85,7 @@
 
         @if ($product->description)
             <section class="mt-12 max-w-3xl">
-                <h2 class="text-xl font-bold text-navy">Tentang produk ini</h2>
+                <h2 class="display text-2xl text-ink">Tentang produk ini</h2>
                 <div class="mt-4 space-y-4 leading-relaxed text-slate-700">{!! nl2br(e($product->description)) !!}</div>
             </section>
         @endif

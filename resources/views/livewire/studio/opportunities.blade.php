@@ -23,7 +23,7 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse ($rows as $r)
                     <tr wire:key="o-{{ $r['id'] }}">
-                        <td class="py-2"><a href="{{ route('studio.products.edit', $r['id']) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $r['name'] }}</a></td>
+                        <td class="py-2"><a href="{{ route('studio.products.edit', $r['id']) }}" wire:navigate class="font-medium text-ink hover:underline">{{ $r['name'] }}</a></td>
                         <td class="text-right"><span @class(['badge tabular-nums', 'bg-green-100 text-green-800' => $r['score'] >= 70, 'bg-amber-100 text-amber-800' => $r['score'] >= 40 && $r['score'] < 70, 'bg-slate-200 text-slate-700' => $r['score'] < 40])>{{ $r['score'] }}</span></td>
                         <td class="text-right tabular-nums">{{ $r['demand'] }}</td>
                         <td class="text-right tabular-nums">{{ $r['gap'] }}</td>

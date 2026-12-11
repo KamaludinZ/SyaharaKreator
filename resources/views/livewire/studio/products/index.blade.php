@@ -30,7 +30,7 @@
                 @forelse ($products as $product)
                     <tr wire:key="p-{{ $product->id }}">
                         <td class="py-2">
-                            <a href="{{ route('studio.products.edit', $product) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $product->name }}</a>
+                            <a href="{{ route('studio.products.edit', $product) }}" wire:navigate class="font-medium text-ink hover:underline">{{ $product->name }}</a>
                             <div class="text-xs text-slate-400">{{ $product->brand?->name }}</div>
                         </td>
                         <td>{{ $product->category?->name ?? '—' }}</td>

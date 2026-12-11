@@ -9,6 +9,6 @@
     <h2>Tautan ke situs lain</h2>
     <p>Saat Anda meninggalkan situs ini melalui tautan toko (misalnya Shopee), kebijakan privasi situs tujuan yang berlaku.</p>
     <h2>Hak Anda</h2>
-    <p>Anda dapat menghubungi kami melalui halaman <a class="text-navy underline" href="{{ route('contact') }}">Kontak</a> untuk pertanyaan atau permintaan terkait data.</p>
+    <p>Anda dapat menghubungi kami melalui halaman <a class="text-ink underline" href="{{ route('contact') }}">Kontak</a> untuk pertanyaan atau permintaan terkait data.</p>
     <p class="text-sm text-slate-500">Catatan: halaman ini adalah templat awal dan perlu ditinjau terhadap peraturan yang berlaku (termasuk UU Pelindungan Data Pribadi) sebelum peluncuran.</p>
 </x-legal-page>

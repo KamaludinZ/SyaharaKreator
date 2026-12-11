@@ -1,11 +1,14 @@
 @import 'tailwindcss';
+/* Plus Jakarta Sans: typeface buatan Indonesia (dihosting sendiri, tanpa CDN). */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../../app/Enums/*.php';
 
 @theme {
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
     /* Identitas visual awal SYAHARA KREATOR (dokumen bagian 12.1) */
     --color-navy: #173b58;
@@ -14,38 +17,131 @@
     --color-brand-green: #16a34a;
     --color-brand-orange: #f97316;
     --color-surface: #f1f5f9;
+    --color-navy-900: #0d2639;
+    --color-navy-100: #d3dfe9;
+    --color-paper: #fff8ec;   /* krem hangat, latar publik */
+    --color-ink: #15181d;     /* hitam tinta, garis tepi gaya stiker */
+    --color-sun: #ffc21a;     /* kuning cerah dari logo maskot */
+    --color-sun-100: #fff1c2;
+    --color-ember: #ea580c;   /* oranye tua untuk hover */
 }
 
 @utility btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50;
 }
-@utility btn-primary { @apply btn bg-navy text-white hover:bg-navy-700 focus-visible:ring-navy; }
+@utility btn-primary { @apply btn bg-ink text-white hover:bg-navy-900 focus-visible:ring-ink; }
 @utility btn-green { @apply btn bg-brand-green text-white hover:bg-green-700 focus-visible:ring-brand-green; }
-@utility btn-orange { @apply btn bg-brand-orange text-white hover:bg-orange-600 focus-visible:ring-brand-orange; }
+@utility btn-orange { @apply btn border-2 border-ink bg-brand-orange text-white shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-px hover:bg-ember hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-ink)] focus-visible:ring-brand-orange; }
+@utility btn-sun { @apply btn border-2 border-ink bg-sun text-ink shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-ink)] focus-visible:ring-sun; }
+@utility btn-outline-ink { @apply btn border-2 border-ink bg-white text-ink shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-px hover:bg-sun-100 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--color-ink)]; }
 @utility btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
 @utility input {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-navy focus:ring-2 focus:ring-navy/20 focus:outline-none;
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none;
 }
 @utility label { @apply mb-1 block text-sm font-medium text-slate-700; }
-@utility card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
+@utility card { @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgb(13_38_57/0.04),0_4px_16px_-8px_rgb(13_38_57/0.08)]; }
 @utility field-error { @apply mt-1 text-sm text-red-600; }
 @utility badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
 
 /* Tipografi isi artikel (hasil Markdown) */
 @utility prose-syahara {
     @apply leading-relaxed text-slate-700;
-    & h2 { @apply mt-8 mb-3 text-2xl font-bold text-navy; }
-    & h3 { @apply mt-6 mb-2 text-xl font-semibold text-navy; }
+    & h2 { @apply mt-10 mb-3 text-2xl font-extrabold tracking-tight text-ink; }
+    & h3 { @apply mt-6 mb-2 text-xl font-bold text-ink; }
     & p { @apply my-4; }
     & ul { @apply my-4 list-disc pl-6; }
     & ol { @apply my-4 list-decimal pl-6; }
     & li { @apply my-1; }
-    & a { @apply text-navy underline decoration-brand-green underline-offset-2; }
+    & a { @apply font-semibold text-ink underline decoration-brand-orange decoration-2 underline-offset-2 hover:text-brand-orange; }
     & strong { @apply font-semibold text-slate-900; }
-    & blockquote { @apply my-4 border-l-4 border-brand-green bg-surface px-4 py-2 italic; }
+    & blockquote { @apply my-4 rounded-r-xl border-l-4 border-sun bg-paper px-4 py-3 italic; }
     & table { @apply my-4 w-full border-collapse text-sm; }
     & th { @apply border border-slate-200 bg-surface px-3 py-2 text-left; }
     & td { @apply border border-slate-200 px-3 py-2; }
     & code { @apply rounded bg-surface px-1 text-sm; }
     & img { @apply my-4 rounded-lg; }
 }
+
+/* Elemen Alpine yang belum siap tidak boleh berkedip tampil. */
+[x-cloak] { display: none !important; }
+
+/* Tabel di Studio: beri jarak antarkolom, judul kolom tidak terpotong,
+   dan di layar HP tabel digeser ke samping (bukan dipadatkan). */
+.card > table th,
+.card > table td { padding-right: 0.75rem; }
+.card > table th:last-child,
+.card > table td:last-child { padding-right: 0; }
+.card > table th { white-space: nowrap; }
+@media (max-width: 767px) {
+    .card > table { min-width: 640px; }
+}
+
+/* ==== Ciri khas SYAHARA KREATOR ====
+   Metafora: "nota belanja yang jujur" — tepi bergerigi seperti struk, garis putus-putus,
+   stempel "dicek", dan motif kawung (geometri Nusantara) yang sangat samar. */
+
+/* Motif kawung samar untuk latar navy. */
+@utility bg-kawung {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'%3E%3Cellipse cx='24' cy='12' rx='6' ry='11'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='11'/%3E%3Cellipse cx='12' cy='24' rx='11' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='11' ry='6'/%3E%3Ccircle cx='24' cy='24' r='1.6' fill='%23ffffff' fill-opacity='.08'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 48px;
+}
+/* Versi terang (untuk latar kosong gambar produk/artikel). */
+@utility bg-kawung-light {
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23173b58' stroke-opacity='.08' stroke-width='1.2'%3E%3Cellipse cx='24' cy='12' rx='6' ry='11'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='11'/%3E%3Cellipse cx='12' cy='24' rx='11' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='11' ry='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 40px 40px;
+}
+
+/* Tepi bawah bergerigi seperti struk/nota. */
+@utility edge-receipt {
+    --zz: 10px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--zz) * 2) 100%;
+    padding-bottom: calc(var(--zz) + 1.25rem);
+}
+
+/* Label judul bagian: penanda kecil berbentuk label harga. */
+@utility eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-brand-orange uppercase;
+    &::before { content: ''; @apply inline-block h-2.5 w-2.5 rotate-45 rounded-[3px] bg-brand-orange; }
+}
+
+/* Stempel "dicek": tanggal cek harga yang selalu terlihat. */
+@utility stamp {
+    @apply inline-flex items-center gap-1 rounded-md border border-dashed border-brand-green/60 bg-green-50/70 px-1.5 py-0.5 text-[11px] font-semibold text-green-800;
+}
+
+/* Judul gaya stiker: tebal, miring, seperti logo SYAHARA KREATOR. */
+@utility display {
+    @apply font-extrabold tracking-tight italic;
+    font-variation-settings: 'wght' 850;
+}
+@utility sticker-text {
+    -webkit-text-stroke: 0.09em var(--color-ink);
+    paint-order: stroke fill;
+    text-shadow: 0.06em 0.08em 0 var(--color-ink);
+}
+@utility text-gold {
+    background: linear-gradient(180deg, #ffe066 0%, var(--color-sun) 45%, var(--color-brand-orange) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Coretan stabilo kuning di belakang kata penting. */
+@utility marker {
+    background: linear-gradient(transparent 58%, var(--color-sun) 58%, var(--color-sun) 92%, transparent 92%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    @apply px-1;
+}
+/* Sinar matahari di belakang maskot (seperti logo). */
+@utility rays {
+    background: repeating-conic-gradient(from 0deg, rgb(255 194 26 / 0.28) 0deg 7deg, transparent 7deg 18deg);
+    mask: radial-gradient(circle, #000 18%, transparent 70%);
+}
+/* Kartu gaya stiker: tepi tinta tipis + bayangan geser saat disorot. */
+@utility card-sticker {
+    @apply rounded-2xl border-2 border-ink/90 bg-white transition duration-200;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink); }
+    @media (prefers-reduced-motion: reduce) { &:hover { transform: none; } }
+}
+
+/* Garis putus-putus pemisah ala nota. */
+@utility rule-dashed { @apply border-t border-dashed border-slate-300; }

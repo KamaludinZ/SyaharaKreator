@@ -1,18 +1,18 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center gap-3">
         <button wire:click="shift(-1)" class="btn-ghost" aria-label="Bulan sebelumnya">‹</button>
-        <h2 class="min-w-40 text-center text-lg font-bold text-navy">{{ $start->translatedFormat('F Y') }}</h2>
+        <h2 class="min-w-40 text-center text-lg font-extrabold text-ink">{{ $start->translatedFormat('F Y') }}</h2>
         <button wire:click="shift(1)" class="btn-ghost" aria-label="Bulan berikutnya">›</button>
         <label class="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="mine"> Hanya tugas saya</label>
     </div>
 
     @if ($overdue->isNotEmpty())
         <div class="card border-amber-200">
-            <h3 class="font-semibold text-navy">Lewat rencana</h3>
+            <h3 class="font-bold text-ink">Lewat rencana</h3>
             <ul class="mt-2 divide-y divide-slate-100 text-sm">
                 @foreach ($overdue as $a)
                     <li class="flex flex-wrap justify-between gap-2 py-2" wire:key="o-{{ $a->id }}">
-                        <a href="{{ route('studio.articles.edit', $a) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $a->title }}</a>
+                        <a href="{{ route('studio.articles.edit', $a) }}" wire:navigate class="font-medium text-ink hover:underline">{{ $a->title }}</a>
                         <span class="text-xs text-amber-700">rencana {{ $a->planned_at->translatedFormat('j M Y') }} · {{ $a->status->label() }} · {{ $a->assignee?->name ?? 'belum ada PJ' }}</span>
                     </li>
                 @endforeach

@@ -2,16 +2,16 @@
     <x-studio-notice :message="$notice" :type="$noticeType" />
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="text-sm text-slate-500">Klik 30 hari</p><p class="mt-1 text-3xl font-bold text-navy">{{ number_format($totalClicks30, 0, ',', '.') }}</p></div>
-        <div class="card"><p class="text-sm text-slate-500">Link perlu dicek ulang</p><p @class(['mt-1 text-3xl font-bold', 'text-brand-orange' => $staleCount, 'text-navy' => ! $staleCount])>{{ $staleCount }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Klik 30 hari</p><p class="mt-1 text-3xl font-extrabold text-ink">{{ number_format($totalClicks30, 0, ',', '.') }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Link perlu dicek ulang</p><p @class(['mt-1 text-3xl font-bold', 'text-brand-orange' => $staleCount, 'text-ink' => ! $staleCount])>{{ $staleCount }}</p></div>
         <div class="card"><p class="text-sm text-slate-500">Komisi disetujui + dibayar</p><p class="mt-1 text-2xl font-bold text-brand-green">{{ \App\Support\Money::idr($commissionTotals['confirmed']) }}</p></div>
-        <div class="card"><p class="text-sm text-slate-500">Komisi menunggu</p><p class="mt-1 text-2xl font-bold text-navy">{{ \App\Support\Money::idr($commissionTotals['pending']) }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Komisi menunggu</p><p class="mt-1 text-2xl font-extrabold text-ink">{{ \App\Support\Money::idr($commissionTotals['pending']) }}</p></div>
     </div>
     <p class="text-xs text-slate-500">Klik bukan pembelian. Angka komisi hanya berasal dari laporan resmi program affiliate yang Anda masukkan di tab "Laporan komisi".</p>
 
     <div class="flex gap-2 border-b border-slate-200 text-sm">
-        <button wire:click="$set('tab', 'links')" @class(['border-b-2 px-3 py-2', 'border-navy font-semibold text-navy' => $tab === 'links', 'border-transparent text-slate-500' => $tab !== 'links'])>Link affiliate</button>
-        <button wire:click="$set('tab', 'komisi')" @class(['border-b-2 px-3 py-2', 'border-navy font-semibold text-navy' => $tab === 'komisi', 'border-transparent text-slate-500' => $tab !== 'komisi'])>Laporan komisi</button>
+        <button wire:click="$set('tab', 'links')" @class(['border-b-2 px-3 py-2', 'border-navy font-bold text-ink' => $tab === 'links', 'border-transparent text-slate-500' => $tab !== 'links'])>Link affiliate</button>
+        <button wire:click="$set('tab', 'komisi')" @class(['border-b-2 px-3 py-2', 'border-navy font-bold text-ink' => $tab === 'komisi', 'border-transparent text-slate-500' => $tab !== 'komisi'])>Laporan komisi</button>
     </div>
 
     @if ($tab === 'links')
@@ -23,7 +23,7 @@
                     @forelse ($links as $link)
                         <tr wire:key="l-{{ $link->id }}">
                             <td class="py-2">
-                                <a href="{{ route('studio.products.edit', $link->product) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $link->product->name }}</a>
+                                <a href="{{ route('studio.products.edit', $link->product) }}" wire:navigate class="font-medium text-ink hover:underline">{{ $link->product->name }}</a>
                                 <div class="max-w-xs truncate font-mono text-xs text-slate-400" title="{{ $link->affiliate_url }}">{{ $link->affiliate_url }}</div>
                             </td>
                             <td>{{ $link->program->name }}</td>
@@ -34,7 +34,7 @@
                             <td><span class="badge {{ $link->status->value === 'active' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600' }}">{{ $link->status->label() }}</span></td>
                             <td class="space-x-2 whitespace-nowrap text-right">
                                 <a href="{{ $link->affiliate_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:underline">Buka ↗</a>
-                                <button wire:click="markChecked('{{ $link->id }}')" class="text-navy hover:underline">Sudah dicek</button>
+                                <button wire:click="markChecked('{{ $link->id }}')" class="text-ink hover:underline">Sudah dicek</button>
                                 <button wire:click="toggleLink('{{ $link->id }}')" wire:confirm="{{ $link->status->value === 'active' ? 'Nonaktifkan link ini? Tombol beli akan hilang dari website.' : 'Aktifkan link ini?' }}" class="text-slate-500 hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                             </td>
                         </tr>
@@ -48,7 +48,7 @@
     @else
         <div class="grid gap-6 lg:grid-cols-3">
             <form wire:submit="saveConversion" class="card space-y-3 self-start">
-                <h2 class="font-semibold text-navy">Catat komisi dari laporan resmi</h2>
+                <h2 class="font-bold text-ink">Catat komisi dari laporan resmi</h2>
                 <select wire:model="program_id" class="input" aria-label="Program">
                     @foreach ($programs as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
                 </select>
