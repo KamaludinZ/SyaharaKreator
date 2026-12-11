@@ -11,7 +11,7 @@
     :canonical="$seo?->canonical_url ?: $url"
     :robots="$seo?->noindex ? 'noindex, follow' : 'index, follow'"
     og-type="article"
-    :og-image="$article->cover?->url()">
+    :og-image="route('og.article', $article->slug)">
     <x-slot:head>
         <meta property="article:published_time" content="{{ $article->published_at->toAtomString() }}">
         <meta property="article:modified_time" content="{{ $article->updated_at->toAtomString() }}">
@@ -20,11 +20,14 @@
             '@type' => 'Article',
             'headline' => \Illuminate\Support\Str::limit($article->title, 110, ''),
             'description' => $seo?->meta_description ?: $article->excerpt,
-            'image' => $article->cover?->url(),
+            'image' => array_values(array_filter([$article->cover?->url(), route('og.article', $article->slug)])),
             'datePublished' => $article->published_at->toAtomString(),
             'dateModified' => $article->updated_at->toAtomString(),
             'author' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => route('about')],
-            'publisher' => ['@type' => 'Organization', 'name' => config('app.name')],
+            'publisher' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => route('home'),
+                'logo' => ['@type' => 'ImageObject', 'url' => asset('images/syahara-maskot-320.webp')]],
+            'inLanguage' => 'id-ID',
+            'articleSection' => $category?->name,
             'mainEntityOfPage' => $url,
         ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         <script type="application/ld+json">{!! json_encode([
@@ -45,7 +48,7 @@
             @if ($category) / <a href="{{ route('category.show', $category->slug) }}" class="hover:text-brand-orange">{{ $category->name }}</a>@endif
         </nav>
 
-        <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-brand-green">{{ $article->type->label() }}</p>
+        <p class="eyebrow mt-4">{{ $article->type->label() }}</p>
         <h1 class="mt-1 display text-4xl leading-[1.05] text-ink md:text-5xl">{{ $article->title }}</h1>
         <p class="mt-3 text-sm text-slate-500">
             Diterbitkan {{ $article->published_at->timezone($tz)->translatedFormat('j F Y') }}
@@ -54,6 +57,8 @@
             @endif
             · {{ $article->readingMinutes() }} menit baca
         </p>
+
+        <x-share-buttons :url="$url" :title="$article->title" class="mt-5" />
 
         @if ($hasAffiliate)
             <x-affiliate-disclosure class="mt-6" />
@@ -95,6 +100,11 @@
                 @foreach ($article->tags as $tag)<span class="badge bg-paper text-slate-600">#{{ $tag->name }}</span>@endforeach
             </p>
         @endif
+
+        <div class="mt-10 rounded-2xl border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--color-ink)]">
+            <p class="display text-xl text-ink">Bermanfaat? Bagikan ke teman yang sedang mencari.</p>
+            <x-share-buttons :url="$url" :title="$article->title" heading="Kirim lewat" class="mt-3" />
+        </div>
     </article>
 
     @if ($related->isNotEmpty())

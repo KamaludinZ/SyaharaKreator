@@ -21,8 +21,9 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
 # ---- 3. Image aplikasi: PHP-FPM + Nginx dalam satu container ----
 FROM php:8.4-fpm-alpine AS app
 
-RUN apk add --no-cache nginx supervisor postgresql-libs icu-libs libzip libpng \
-    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev icu-dev libzip-dev libpng-dev zlib-dev \
+RUN apk add --no-cache nginx supervisor postgresql-libs icu-libs libzip libpng freetype \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev icu-dev libzip-dev libpng-dev zlib-dev freetype-dev \
+    && docker-php-ext-configure gd --with-freetype \
     && docker-php-ext-install pdo_pgsql intl bcmath opcache zip pcntl gd \
     && pecl install redis && docker-php-ext-enable redis \
     && apk del .build-deps

@@ -6,6 +6,7 @@ use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\CompareController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\OgImageController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SeoController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,14 @@ Route::view('/kontak', 'public.pages.contact')->name('contact');
 Route::view('/kebijakan-privasi', 'public.pages.privacy')->name('privacy');
 Route::view('/disclaimer', 'public.pages.disclaimer')->name('disclaimer');
 Route::view('/ketentuan', 'public.pages.terms')->name('terms');
+
+// Gambar pratinjau untuk dibagikan di media sosial.
+Route::middleware('throttle:120,1')->group(function () {
+    Route::get('/og/situs.png', [OgImageController::class, 'site'])->name('og.site');
+    Route::get('/og/artikel/{slug}.png', [OgImageController::class, 'article'])->name('og.article');
+    Route::get('/og/produk/{slug}.png', [OgImageController::class, 'product'])->name('og.product');
+});
+Route::get('/feed.xml', [SeoController::class, 'feed'])->name('feed');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

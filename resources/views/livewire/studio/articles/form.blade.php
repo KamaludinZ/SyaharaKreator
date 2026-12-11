@@ -172,6 +172,25 @@
                 @endif
             </section>
 
+            {{-- Bagikan (hanya untuk artikel yang sudah tayang) --}}
+            @if ($article->isLive())
+                @php($shareUrl = route('article.show', $article->slug))
+                <section class="card space-y-3" x-data="{ copied: false }">
+                    <h2 class="font-bold text-ink">Bagikan artikel</h2>
+                    <img src="{{ route('og.article', $article->slug) }}" alt="Pratinjau saat dibagikan" width="1200" height="630" loading="lazy"
+                        class="w-full rounded-lg border-2 border-ink">
+                    <p class="text-xs text-slate-500">Gambar ini otomatis muncul saat tautan dibagikan di WhatsApp, Facebook, X, dan Telegram.</p>
+                    @php($caption = $article->title."\n\n".($article->excerpt ? $article->excerpt."\n\n" : '').$shareUrl.'?utm_source=sosmed&utm_medium=social&utm_campaign=bagikan')
+                    <textarea readonly rows="5" class="input text-xs" aria-label="Teks siap dibagikan">{{ $caption }}</textarea>
+                    <button type="button" class="btn-ghost w-full"
+                        @click="navigator.clipboard.writeText(@js($caption)).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                        <span x-show="! copied">Salin teks + tautan</span><span x-show="copied" x-cloak>✓ Tersalin</span>
+                    </button>
+                    <x-share-buttons :url="$shareUrl" :title="$article->title" heading="Kirim" />
+                    <p class="text-xs text-slate-500">Butuh caption khusus tiap platform? Pakai <a href="{{ route('studio.ai') }}" wire:navigate class="underline">AI Social Writer</a>.</p>
+                </section>
+            @endif
+
             {{-- Checklist SEO --}}
             <section class="card">
                 <h2 class="font-bold text-ink">Checklist SEO</h2>

@@ -1,4 +1,15 @@
 <x-layouts.public>
+    <x-slot:head>
+        <script type="application/ld+json">{!! json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                ['@type' => 'Organization', '@id' => route('home').'#organisasi', 'name' => config('app.name'), 'url' => route('home'),
+                    'logo' => asset('images/syahara-maskot-320.webp')],
+                ['@type' => 'WebSite', '@id' => route('home').'#situs', 'name' => config('app.name'), 'url' => route('home'),
+                    'inLanguage' => 'id-ID', 'publisher' => ['@id' => route('home').'#organisasi']],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    </x-slot:head>
     <section class="relative overflow-hidden border-b-2 border-ink bg-paper">
         <div class="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-10 pb-12 md:grid-cols-[1.15fr_1fr] md:gap-10 md:py-16">
             <div class="relative z-10 order-2 md:order-1">
