@@ -157,20 +157,30 @@
         @else
             {{-- Link affiliate --}}
             <section class="card space-y-3">
-                <h2 class="font-bold text-ink">Link affiliate</h2>
+                <h2 class="font-bold text-ink">Link affiliate & toko</h2>
+                <p class="text-xs text-slate-500">Barang yang sama di toko berbeda? Tambahkan satu link per toko. Di website akan tampil daftar "Pilihan toko".</p>
                 <ul class="space-y-2 text-sm">
                     @forelse ($product->affiliateLinks as $link)
                         <li class="rounded-lg border border-slate-200 p-2" wire:key="link-{{ $link->id }}">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-medium">{{ $link->label ?: $link->program->name }}</span>
+                                <span class="min-w-0 font-medium">
+                                    {{ $link->displayName() }}
+                                    @if ($link->shop_badge)<span class="badge ml-1 bg-sun-100 text-ink">✓ {{ $link->shop_badge->label() }}</span>@endif
+                                </span>
                                 <span class="badge {{ $link->status->value === 'active' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600' }}">{{ $link->status->label() }}</span>
                             </div>
+                            @if ($link->price !== null)
+                                <p class="text-xs text-slate-600"><strong>{{ $link->formattedPrice() }}</strong> · dicek {{ $link->price_checked_at?->timezone(config('syahara.timezone'))->format('d/m/Y') }}</p>
+                            @endif
                             <p class="truncate font-mono text-xs text-slate-500" title="{{ $link->affiliate_url }}">{{ $link->affiliate_url }}</p>
                             <div class="mt-1 flex justify-between text-xs text-slate-500">
                                 <span>{{ $link->clicks_count }} klik (30 hari)</span>
+                                <span class="flex gap-3">
+                                <button type="button" wire:click="editLink('{{ $link->id }}')" class="text-ink hover:underline">Edit</button>
                                 <button wire:click="toggleLink('{{ $link->id }}')"
                                     wire:confirm="{{ $link->status->value === 'active' ? 'Nonaktifkan link ini? Tombol beli akan hilang dari website.' : 'Aktifkan link ini?' }}"
                                     class="text-ink hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                </span>
                             </div>
                         </li>
                     @empty
@@ -186,7 +196,24 @@
                     <input wire:model="link_label" class="input" placeholder="Label tombol (opsional)">
                     <input wire:model="link_url" class="input" placeholder="https://s.shopee.co.id/...">
                     @error('link_url')<p class="field-error">{{ $message }}</p>@enderror
-                    <button class="btn-orange w-full">Tambah link</button>
+                    <p class="pt-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Info toko (opsional)</p>
+                    <input wire:model="link_shop_name" class="input" placeholder="Nama toko (mis. Xiaomi Official Store)">
+                    @error('link_shop_name')<p class="field-error">{{ $message }}</p>@enderror
+                    <select wire:model="link_shop_badge" class="input" aria-label="Label toko">
+                        <option value="">— Label toko: tidak ada —</option>
+                        @foreach ($shopBadges as $b)<option value="{{ $b->value }}">{{ $b->label() }}</option>@endforeach
+                    </select>
+                    <p class="text-xs text-slate-500">Pilih label hanya jika terlihat di halaman toko. Tanggal cek dicatat otomatis.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input wire:model="link_price" type="number" min="0" step="1" class="input" placeholder="Harga di toko ini">
+                        <input wire:model="link_price_checked_at" type="date" class="input" aria-label="Tanggal cek harga toko">
+                    </div>
+                    @error('link_price')<p class="field-error">{{ $message }}</p>@enderror
+                    @error('link_price_checked_at')<p class="field-error">{{ $message }}</p>@enderror
+                    <button class="btn-orange w-full">{{ $editing_link_id ? 'Simpan perubahan link' : 'Tambah link' }}</button>
+                    @if ($editing_link_id)
+                        <button type="button" wire:click="resetLinkForm" class="w-full text-sm text-slate-500 hover:underline">Batal edit</button>
+                    @endif
                 </form>
             </section>
 
