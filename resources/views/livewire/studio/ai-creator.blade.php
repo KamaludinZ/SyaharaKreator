@@ -2,15 +2,15 @@
     <x-studio-notice :message="$notice" :type="$noticeType" />
 
     <div class="grid gap-4 sm:grid-cols-3">
-        <div class="card"><p class="text-sm text-slate-500">Biaya AI bulan ini (perkiraan)</p><p class="mt-1 text-2xl font-bold text-navy">{{ \App\Support\Money::idr($spent) }}</p></div>
-        <div class="card"><p class="text-sm text-slate-500">Batas bulanan</p><p class="mt-1 text-2xl font-bold text-navy">{{ \App\Support\Money::idr($limit) }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Biaya AI bulan ini (perkiraan)</p><p class="mt-1 text-2xl font-extrabold text-ink">{{ \App\Support\Money::idr($spent) }}</p></div>
+        <div class="card"><p class="text-sm text-slate-500">Batas bulanan</p><p class="mt-1 text-2xl font-extrabold text-ink">{{ \App\Support\Money::idr($limit) }}</p></div>
         <div class="card"><p class="text-sm text-slate-500">Sisa anggaran</p><p @class(['mt-1 text-2xl font-bold', 'text-brand-green' => $remaining > 0, 'text-red-600' => $remaining <= 0])>{{ \App\Support\Money::idr($remaining) }}</p></div>
     </div>
     <p class="text-xs text-slate-500">AI hanya membuat bahan kerja dan draf. Tidak ada yang terbit otomatis — setiap artikel tetap harus direview dan diterbitkan oleh owner/admin. Biaya dihitung dari jumlah token × harga di pengaturan, jadi hanya perkiraan.</p>
 
     <div class="grid gap-6 lg:grid-cols-3">
         <form wire:submit="generate" class="card space-y-3 self-start">
-            <h2 class="font-semibold text-navy">Buat permintaan AI</h2>
+            <h2 class="font-bold text-ink">Buat permintaan AI</h2>
 
             <div>
                 <label class="label" for="task">Jenis tugas</label>
@@ -146,7 +146,7 @@
             @if ($current)
                 <div class="card space-y-3" wire:key="current-{{ $current->id }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="font-semibold text-navy">{{ $current->task_type->label() }}</h2>
+                        <h2 class="font-bold text-ink">{{ $current->task_type->label() }}</h2>
                         <span @class(['badge', 'bg-green-100 text-green-800' => $current->status->value === 'succeeded', 'bg-amber-100 text-amber-800' => $current->status->isPending(), 'bg-red-100 text-red-700' => in_array($current->status->value, ['failed', 'refused'])])>{{ $current->status->label() }}</span>
                     </div>
                     <p class="text-xs text-slate-500">
@@ -190,7 +190,7 @@
             @endif
 
             <div class="card overflow-x-auto">
-                <h2 class="mb-3 font-semibold text-navy">Riwayat permintaan</h2>
+                <h2 class="mb-3 font-bold text-ink">Riwayat permintaan</h2>
                 <table class="w-full text-left text-sm">
                     <thead class="text-xs uppercase text-slate-500"><tr><th class="py-2">Waktu</th><th>Tugas</th><th>Model</th><th>Oleh</th><th>Status</th><th></th></tr></thead>
                     <tbody class="divide-y divide-slate-100">
@@ -201,7 +201,7 @@
                                 <td class="text-xs text-slate-500">{{ $g->model->model_name }}</td>
                                 <td>{{ $g->user?->name ?? '-' }}</td>
                                 <td>{{ $g->status->label() }}</td>
-                                <td class="text-right"><button type="button" wire:click="show('{{ $g->id }}')" class="text-navy hover:underline">Lihat</button></td>
+                                <td class="text-right"><button type="button" wire:click="show('{{ $g->id }}')" class="text-ink hover:underline">Lihat</button></td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada permintaan AI.</td></tr>

@@ -40,13 +40,13 @@
 
     <article class="mx-auto max-w-3xl px-4 py-10">
         <nav class="text-sm text-slate-500" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:underline">Beranda</a> /
-            <a href="{{ route('article.index') }}" class="hover:underline">Artikel</a>
-            @if ($category) / <a href="{{ route('category.show', $category->slug) }}" class="hover:underline">{{ $category->name }}</a>@endif
+            <a href="{{ route('home') }}" class="hover:text-brand-orange">Beranda</a> /
+            <a href="{{ route('article.index') }}" class="hover:text-brand-orange">Artikel</a>
+            @if ($category) / <a href="{{ route('category.show', $category->slug) }}" class="hover:text-brand-orange">{{ $category->name }}</a>@endif
         </nav>
 
         <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-brand-green">{{ $article->type->label() }}</p>
-        <h1 class="mt-1 text-3xl font-extrabold leading-tight text-navy md:text-4xl">{{ $article->title }}</h1>
+        <h1 class="mt-1 display text-4xl leading-[1.05] text-ink md:text-5xl">{{ $article->title }}</h1>
         <p class="mt-3 text-sm text-slate-500">
             Diterbitkan {{ $article->published_at->timezone($tz)->translatedFormat('j F Y') }}
             @if ($article->updated_at->gt($article->published_at->copy()->addDay()))
@@ -68,12 +68,12 @@
 
         @if ($article->products->isNotEmpty())
             <section class="mt-12">
-                <h2 class="text-2xl font-bold text-navy">Produk yang dibahas</h2>
+                <h2 class="display text-2xl text-ink">Produk yang dibahas</h2>
                 <div class="mt-6 space-y-4">
                     @foreach ($article->products as $product)
                         <div class="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center">
                             <div class="flex-1">
-                                <a href="{{ route('product.show', $product->slug) }}" class="font-semibold text-navy hover:underline">{{ $product->name }}</a>
+                                <a href="{{ route('product.show', $product->slug) }}" class="font-semibold text-ink hover:text-brand-orange">{{ $product->name }}</a>
                                 @if ($product->latestPrice)
                                     <p class="text-sm"><strong>{{ $product->latestPrice->formatted() }}</strong>
                                         <span class="text-xs text-slate-500">· dicek {{ $product->latestPrice->checked_at->timezone($tz)->translatedFormat('j M Y') }} · {{ $product->latestPrice->source }}</span></p>
@@ -92,14 +92,14 @@
 
         @if ($article->tags->isNotEmpty())
             <p class="mt-10 flex flex-wrap gap-2 text-sm">
-                @foreach ($article->tags as $tag)<span class="badge bg-surface text-slate-600">#{{ $tag->name }}</span>@endforeach
+                @foreach ($article->tags as $tag)<span class="badge bg-paper text-slate-600">#{{ $tag->name }}</span>@endforeach
             </p>
         @endif
     </article>
 
     @if ($related->isNotEmpty())
         <section class="mx-auto max-w-6xl px-4">
-            <h2 class="text-xl font-bold text-navy">Baca juga</h2>
+            <h2 class="display text-2xl text-ink">Baca juga</h2>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($related as $item)<x-article-card :article="$item" />@endforeach
             </div>

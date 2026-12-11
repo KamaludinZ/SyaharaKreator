@@ -4,7 +4,7 @@
     <div class="grid gap-6 lg:grid-cols-4">
         <div class="space-y-4">
             <form wire:submit="createProject" class="card space-y-2">
-                <h2 class="font-semibold text-navy">Proyek riset baru</h2>
+                <h2 class="font-bold text-ink">Proyek riset baru</h2>
                 <input wire:model="name" class="input" placeholder="mis. Keyboard kerja 2027" aria-label="Nama proyek">
                 @error('name')<p class="field-error">{{ $message }}</p>@enderror
                 <input wire:model="niche" class="input" placeholder="Niche (opsional)" aria-label="Niche">
@@ -13,7 +13,7 @@
             <nav class="card space-y-1 text-sm" aria-label="Daftar proyek">
                 @forelse ($projects as $p)
                     <button type="button" wire:key="p-{{ $p->id }}" wire:click="$set('projectId', '{{ $p->id }}')"
-                        @class(['block w-full rounded-lg px-3 py-2 text-left', 'bg-navy text-white' => $project?->id === $p->id, 'hover:bg-slate-100' => $project?->id !== $p->id, 'opacity-60' => $p->status->value !== 'active'])>
+                        @class(['block w-full rounded-lg px-3 py-2 text-left', 'bg-ink text-white' => $project?->id === $p->id, 'hover:bg-slate-100' => $project?->id !== $p->id, 'opacity-60' => $p->status->value !== 'active'])>
                         <span class="font-medium">{{ $p->name }}</span>
                         <span class="block text-xs opacity-75">{{ $p->keywords_count }} keyword · {{ $p->results_count }} hasil{{ $p->status->value !== 'active' ? ' · arsip' : '' }}</span>
                     </button>
@@ -27,14 +27,14 @@
             @if (! $project)
                 <div class="card text-sm text-slate-600">
                     <p>Research Center menyimpan bahan riset per proyek: daftar keyword (metrik hanya dari sumber nyata), hasil AI dari
-                        <a href="{{ route('studio.ai') }}" wire:navigate class="text-navy underline">AI Creator Studio</a>, dan catatan Anda sendiri.</p>
+                        <a href="{{ route('studio.ai') }}" wire:navigate class="text-ink underline">AI Creator Studio</a>, dan catatan Anda sendiri.</p>
                     <p class="mt-2">Buat atau pilih proyek di sebelah kiri.</p>
                 </div>
             @else
                 <div class="card space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-bold text-navy">{{ $project->name }}</h2>
+                            <h2 class="text-lg font-extrabold text-ink">{{ $project->name }}</h2>
                             @if ($project->niche)<p class="text-sm text-slate-500">Niche: {{ $project->niche }}</p>@endif
                         </div>
                         <button wire:click="toggleProject" class="btn-ghost text-sm">{{ $project->status->value === 'active' ? 'Arsipkan' : 'Aktifkan kembali' }}</button>
@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="card overflow-x-auto">
-                    <h3 class="mb-3 font-semibold text-navy">Keyword</h3>
+                    <h3 class="mb-3 font-bold text-ink">Keyword</h3>
                     <form wire:submit="addKeyword" class="mb-4 grid gap-2 sm:grid-cols-6">
                         <input wire:model="keyword" class="input sm:col-span-2" placeholder="keyword" aria-label="Keyword">
                         <select wire:model="search_intent" class="input" aria-label="Intent">
@@ -80,7 +80,7 @@
                 </div>
 
                 <div class="card space-y-3">
-                    <h3 class="font-semibold text-navy">Kompetitor</h3>
+                    <h3 class="font-bold text-ink">Kompetitor</h3>
                     <p class="text-xs text-slate-500">Catat situs/akun pesaing yang Anda amati sendiri. Untuk analisis, tempel isi halaman mereka ke tugas AI "Competitor Analysis" — sistem tidak mengambil data situs lain secara otomatis.</p>
                     <form wire:submit="addCompetitor" class="grid gap-2 sm:grid-cols-6">
                         <input wire:model="compName" class="input sm:col-span-2" placeholder="Nama kompetitor" aria-label="Nama kompetitor">
@@ -97,7 +97,7 @@
                             <li class="py-2" wire:key="c-{{ $c->id }}">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="font-medium">{{ $c->name }}
-                                        @if ($c->url)<a href="{{ $c->url }}" target="_blank" rel="noopener noreferrer nofollow" class="ml-1 text-xs text-navy hover:underline">buka ↗</a>@endif
+                                        @if ($c->url)<a href="{{ $c->url }}" target="_blank" rel="noopener noreferrer nofollow" class="ml-1 text-xs text-ink hover:underline">buka ↗</a>@endif
                                     </span>
                                     <span class="text-xs text-slate-500">diamati {{ $c->observed_at?->format('d/m/Y') ?? '-' }}
                                         <button wire:click="deleteCompetitor('{{ $c->id }}')" wire:confirm="Hapus kompetitor ini?" class="ml-2 hover:underline">Hapus</button></span>
@@ -111,7 +111,7 @@
                 </div>
 
                 <div class="card space-y-4">
-                    <h3 class="font-semibold text-navy">Hasil riset & catatan</h3>
+                    <h3 class="font-bold text-ink">Hasil riset & catatan</h3>
                     <form wire:submit="addNote" class="space-y-2">
                         <input wire:model="noteTitle" class="input" placeholder="Judul catatan (mis. Pengamatan kompetitor)" aria-label="Judul catatan">
                         @error('noteTitle')<p class="field-error">{{ $message }}</p>@enderror

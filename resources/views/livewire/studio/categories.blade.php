@@ -1,7 +1,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
     <x-studio-notice :message="$notice" :type="$noticeType" />
     <form wire:submit="save" class="card space-y-4 self-start">
-        <h2 class="font-semibold text-navy">{{ $editingId ? 'Edit kategori' : 'Kategori baru' }}</h2>
+        <h2 class="font-bold text-ink">{{ $editingId ? 'Edit kategori' : 'Kategori baru' }}</h2>
         <div>
             <label class="label" for="name">Nama</label>
             <input id="name" wire:model.live.debounce.400ms="name" class="input">
@@ -61,7 +61,7 @@
                         <td>{{ $category->products_count }}</td>
                         <td><span class="badge {{ $category->status->value === 'active' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600' }}">{{ $category->status->label() }}</span></td>
                         <td class="space-x-2 text-right whitespace-nowrap">
-                            <button wire:click="edit('{{ $category->id }}')" class="text-navy hover:underline">Edit</button>
+                            <button wire:click="edit('{{ $category->id }}')" class="text-ink hover:underline">Edit</button>
                             <button wire:click="toggleStatus('{{ $category->id }}')"
                                 wire:confirm="{{ $category->status->value === 'active' ? 'Nonaktifkan kategori ini? Halamannya tidak akan tampil di website.' : 'Aktifkan kembali kategori ini?' }}"
                                 class="text-slate-500 hover:underline">{{ $category->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>

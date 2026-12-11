@@ -2,7 +2,7 @@
     <x-studio-notice :message="$notice" :type="$noticeType" />
     <form wire:submit="save" class="card space-y-4 xl:col-span-2">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-navy">Data produk</h2>
+            <h2 class="font-bold text-ink">Data produk</h2>
             <a href="{{ route('studio.products.index') }}" wire:navigate class="text-sm text-slate-500 hover:underline">← Semua produk</a>
         </div>
 
@@ -55,7 +55,7 @@
         <div>
             <div class="flex items-center justify-between">
                 <span class="label">Spesifikasi</span>
-                <button type="button" wire:click="addSpec" class="text-sm text-navy hover:underline">+ Tambah baris</button>
+                <button type="button" wire:click="addSpec" class="text-sm text-ink hover:underline">+ Tambah baris</button>
             </div>
             <div class="space-y-2">
                 @foreach ($specs as $i => $spec)
@@ -92,7 +92,7 @@
         @else
             {{-- Link affiliate --}}
             <section class="card space-y-3">
-                <h2 class="font-semibold text-navy">Link affiliate</h2>
+                <h2 class="font-bold text-ink">Link affiliate</h2>
                 <ul class="space-y-2 text-sm">
                     @forelse ($product->affiliateLinks as $link)
                         <li class="rounded-lg border border-slate-200 p-2" wire:key="link-{{ $link->id }}">
@@ -105,7 +105,7 @@
                                 <span>{{ $link->clicks_count }} klik (30 hari)</span>
                                 <button wire:click="toggleLink('{{ $link->id }}')"
                                     wire:confirm="{{ $link->status->value === 'active' ? 'Nonaktifkan link ini? Tombol beli akan hilang dari website.' : 'Aktifkan link ini?' }}"
-                                    class="text-navy hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    class="text-ink hover:underline">{{ $link->status->value === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                             </div>
                         </li>
                     @empty
@@ -127,7 +127,7 @@
 
             {{-- Harga --}}
             <section class="card space-y-3">
-                <h2 class="font-semibold text-navy">Riwayat harga</h2>
+                <h2 class="font-bold text-ink">Riwayat harga</h2>
                 <ul class="space-y-1 text-sm">
                     @forelse ($product->prices as $price)
                         <li class="flex justify-between gap-2" wire:key="price-{{ $price->id }}">
@@ -151,12 +151,12 @@
 
             {{-- Sumber --}}
             <section class="card space-y-3">
-                <h2 class="font-semibold text-navy">Sumber data</h2>
+                <h2 class="font-bold text-ink">Sumber data</h2>
                 <ul class="space-y-1 text-sm">
                     @forelse ($product->sources as $source)
                         <li class="flex justify-between gap-2" wire:key="src-{{ $source->id }}">
                             <span class="min-w-0"><span class="text-xs text-slate-500">{{ $source->source_type->label() }}</span>
-                                <a href="{{ $source->source_url }}" target="_blank" rel="noopener noreferrer" class="block truncate text-navy hover:underline">{{ $source->source_url }}</a></span>
+                                <a href="{{ $source->source_url }}" target="_blank" rel="noopener noreferrer" class="block truncate text-ink hover:underline">{{ $source->source_url }}</a></span>
                             <button wire:click="removeSource('{{ $source->id }}')" wire:confirm="Hapus sumber ini?" class="text-xs text-red-600">hapus</button>
                         </li>
                     @empty

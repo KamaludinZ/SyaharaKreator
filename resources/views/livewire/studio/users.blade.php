@@ -3,7 +3,7 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <form wire:submit="create" class="card space-y-3 self-start">
-            <h2 class="font-semibold text-navy">Tambah anggota tim</h2>
+            <h2 class="font-bold text-ink">Tambah anggota tim</h2>
             <div><label class="label" for="u-name">Nama</label><input id="u-name" wire:model="name" class="input">@error('name')<p class="field-error">{{ $message }}</p>@enderror</div>
             <div><label class="label" for="u-email">Email</label><input id="u-email" type="email" wire:model="email" class="input">@error('email')<p class="field-error">{{ $message }}</p>@enderror</div>
             <div>
@@ -32,7 +32,7 @@
                             <td><span class="badge {{ $u->isActive() ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600' }}">{{ $u->status->label() }}</span></td>
                             <td class="text-right">
                                 @unless ($u->is(auth()->user()))
-                                    <button wire:click="toggleStatus('{{ $u->id }}')" wire:confirm="{{ $u->isActive() ? 'Nonaktifkan akun ini? Pengguna langsung tidak bisa masuk.' : 'Aktifkan kembali akun ini?' }}" class="text-navy hover:underline">{{ $u->isActive() ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    <button wire:click="toggleStatus('{{ $u->id }}')" wire:confirm="{{ $u->isActive() ? 'Nonaktifkan akun ini? Pengguna langsung tidak bisa masuk.' : 'Aktifkan kembali akun ini?' }}" class="text-ink hover:underline">{{ $u->isActive() ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                 @endunless
                             </td>
                         </tr>

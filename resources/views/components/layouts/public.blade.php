@@ -18,6 +18,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $fullTitle }}</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <meta name="theme-color" content="#f97316">
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ $canonical }}">
     <meta name="robots" content="{{ app()->isProduction() ? $robots : 'noindex, nofollow' }}">
@@ -47,32 +49,42 @@
         @endif
     @endif
 </head>
-<body class="flex min-h-screen flex-col bg-white text-slate-800 antialiased">
-    <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:p-2">Lewati ke konten</a>
+<body class="flex min-h-screen flex-col bg-white text-ink antialiased">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:shadow">Lewati ke konten</a>
+    @php
+        $nav = [
+            ['Beranda', route('home'), request()->routeIs('home')],
+            ['Panduan', route('article.index'), request()->routeIs('article.*')],
+            ['Rekomendasi', route('home').'#rekomendasi', false],
+            ['Kategori', route('home').'#kategori', request()->routeIs('category.*')],
+            ['Tentang', route('about'), request()->routeIs('about')],
+        ];
+    @endphp
 
-    <header class="border-b border-slate-200 bg-white" x-data="{ open: false }">
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur" x-data="{ open: false }">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-navy">
-                <span class="grid h-8 w-8 place-items-center rounded-lg bg-navy text-sm text-white">SK</span>
-                SYAHARA <span class="text-brand-green">KREATOR</span>
-            </a>
-            <nav class="hidden items-center gap-6 text-sm font-medium md:flex" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="hover:text-navy">Beranda</a>
-                <a href="{{ route('article.index') }}" class="hover:text-navy">Panduan</a>
-                <a href="{{ route('home') }}#rekomendasi" class="hover:text-navy">Rekomendasi</a>
-                <a href="{{ route('home') }}#kategori" class="hover:text-navy">Kategori</a>
-                <a href="{{ route('about') }}" class="hover:text-navy">Tentang</a>
+            <a href="{{ route('home') }}" aria-label="SYAHARA KREATOR — Beranda"><x-wordmark /></a>
+            <nav class="hidden items-center gap-1 text-sm font-semibold md:flex" aria-label="Navigasi utama">
+                @foreach ($nav as [$label, $href, $active])
+                    <a href="{{ $href }}" @class([
+                        'rounded-lg px-3 py-2 transition',
+                        'bg-sun-100 text-ink' => $active,
+                        'text-slate-600 hover:bg-paper hover:text-ink' => ! $active,
+                    ]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
             </nav>
-            <button type="button" class="rounded-lg p-2 md:hidden" @click="open = !open" :aria-expanded="open" aria-label="Buka menu">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <button type="button" class="-mr-1 rounded-lg p-2 text-ink md:hidden" @click="open = !open" :aria-expanded="open" aria-label="Buka menu">
+                <svg x-show="!open" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round"/></svg>
+                <svg x-show="open" x-cloak class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
             </button>
         </div>
-        <nav x-show="open" x-cloak class="border-t border-slate-100 px-4 py-2 md:hidden" aria-label="Navigasi seluler">
-            <a href="{{ route('home') }}" class="block py-2">Beranda</a>
-            <a href="{{ route('article.index') }}" class="block py-2">Panduan</a>
-            <a href="{{ route('home') }}#rekomendasi" class="block py-2">Rekomendasi</a>
-            <a href="{{ route('home') }}#kategori" class="block py-2">Kategori</a>
-            <a href="{{ route('about') }}" class="block py-2">Tentang</a>
+        <nav x-show="open" x-cloak x-transition.opacity class="border-t border-slate-100 bg-white px-4 pb-4 md:hidden" aria-label="Navigasi seluler">
+            @foreach ($nav as [$label, $href, $active])
+                <a href="{{ $href }}" @click="open = false" @class([
+                    'flex items-center justify-between border-b border-dashed border-slate-200 py-3 font-semibold',
+                    'text-brand-orange' => $active, 'text-slate-700' => ! $active,
+                ])>{{ $label }} <span class="text-slate-300" aria-hidden="true">→</span></a>
+            @endforeach
         </nav>
     </header>
 
@@ -80,28 +92,33 @@
         {{ $slot }}
     </main>
 
-    <footer class="mt-16 bg-navy text-slate-200">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+    <footer class="relative mt-20 overflow-hidden border-t-4 border-brand-orange bg-ink text-slate-300">
+        <div class="rays pointer-events-none absolute -right-40 -bottom-56 h-[520px] w-[520px] opacity-40" aria-hidden="true"></div>
+        <div class="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1.2fr]">
             <div>
-                <p class="font-bold text-white">SYAHARA KREATOR</p>
-                <p class="mt-2 text-sm text-slate-300">Rekomendasi dan panduan produk untuk pembaca Indonesia.</p>
+                <div class="flex items-center gap-4">
+                    <img src="{{ asset('images/syahara-maskot-320.webp') }}" alt="" width="88" height="88" loading="lazy" class="h-[88px] w-[88px]">
+                    <x-wordmark dark :tagline="null" />
+                </div>
+                <p class="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">Rekomendasi dan panduan produk untuk pembaca Indonesia.</p>
             </div>
             <div class="text-sm">
-                <p class="mb-2 font-semibold text-white">Informasi</p>
-                <ul class="space-y-1">
-                    <li><a class="hover:underline" href="{{ route('about') }}">Tentang</a></li>
-                    <li><a class="hover:underline" href="{{ route('contact') }}">Kontak</a></li>
-                    <li><a class="hover:underline" href="{{ route('privacy') }}">Kebijakan Privasi</a></li>
-                    <li><a class="hover:underline" href="{{ route('disclaimer') }}">Disclaimer &amp; Affiliate</a></li>
-                    <li><a class="hover:underline" href="{{ route('terms') }}">Ketentuan Penggunaan</a></li>
+                <p class="mb-3 text-xs font-bold tracking-[0.14em] text-white uppercase">Informasi</p>
+                <ul class="space-y-2">
+                    <li><a class="hover:text-white" href="{{ route('about') }}">Tentang</a></li>
+                    <li><a class="hover:text-white" href="{{ route('contact') }}">Kontak</a></li>
+                    <li><a class="hover:text-white" href="{{ route('privacy') }}">Kebijakan Privasi</a></li>
+                    <li><a class="hover:text-white" href="{{ route('disclaimer') }}">Disclaimer &amp; Affiliate</a></li>
+                    <li><a class="hover:text-white" href="{{ route('terms') }}">Ketentuan Penggunaan</a></li>
                 </ul>
             </div>
-            <p class="text-xs text-slate-300">
+            <div class="rounded-xl border border-dashed border-white/20 p-4 text-xs leading-relaxed text-slate-400">
+                <p class="mb-1 font-bold text-sun">Pengungkapan affiliate</p>
                 Beberapa tautan di situs ini adalah tautan affiliate. Kami dapat memperoleh komisi jika Anda membeli melalui tautan tersebut,
                 tanpa biaya tambahan untuk Anda.
-            </p>
+            </div>
         </div>
-        <p class="border-t border-white/10 py-4 text-center text-xs text-slate-400">&copy; {{ date('Y') }} SYAHARA KREATOR</p>
+        <p class="relative border-t border-white/10 py-5 text-center text-xs text-slate-500">&copy; {{ date('Y') }} SYAHARA KREATOR</p>
     </footer>
     {{-- Memuat Alpine.js (lewat Livewire) untuk menu ponsel dan tombol Bandingkan. --}}
     @livewireScripts

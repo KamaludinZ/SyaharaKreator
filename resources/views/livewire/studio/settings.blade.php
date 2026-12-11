@@ -22,7 +22,7 @@
         </div>
 
         <fieldset class="space-y-3 rounded-lg border border-slate-200 p-4">
-            <legend class="px-1 text-sm font-semibold text-navy">Google AdSense</legend>
+            <legend class="px-1 text-sm font-bold text-ink">Google AdSense</legend>
             <div>
                 <label class="label" for="ads">ID penerbit</label>
                 <input id="ads" wire:model="adsense_client" class="input font-mono" placeholder="ca-pub-1234567890123456">

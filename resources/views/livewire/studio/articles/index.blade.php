@@ -32,7 +32,7 @@
                 @forelse ($articles as $article)
                     <tr wire:key="a-{{ $article->id }}">
                         <td class="py-2">
-                            <a href="{{ route('studio.articles.edit', $article) }}" wire:navigate class="font-medium text-navy hover:underline">{{ $article->title }}</a>
+                            <a href="{{ route('studio.articles.edit', $article) }}" wire:navigate class="font-medium text-ink hover:underline">{{ $article->title }}</a>
                             <div class="text-xs text-slate-400">{{ $article->category?->name }}</div>
                         </td>
                         <td>{{ $article->type->label() }}</td>

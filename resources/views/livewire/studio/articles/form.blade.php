@@ -12,8 +12,8 @@
                 @endif
             </div>
             <div class="flex rounded-lg border border-slate-200 p-0.5 text-sm">
-                <button type="button" wire:click="$set('preview', false)" @class(['rounded-md px-3 py-1', 'bg-navy text-white' => ! $preview])>Tulis</button>
-                <button type="button" wire:click="$set('preview', true)" @class(['rounded-md px-3 py-1', 'bg-navy text-white' => $preview])>Pratinjau</button>
+                <button type="button" wire:click="$set('preview', false)" @class(['rounded-md px-3 py-1', 'bg-ink text-white' => ! $preview])>Tulis</button>
+                <button type="button" wire:click="$set('preview', true)" @class(['rounded-md px-3 py-1', 'bg-ink text-white' => $preview])>Pratinjau</button>
             </div>
         </div>
 
@@ -95,7 +95,7 @@
             </div>
 
             <details class="rounded-lg border border-slate-200 p-4" open>
-                <summary class="cursor-pointer font-semibold text-navy">SEO</summary>
+                <summary class="cursor-pointer font-bold text-ink">SEO</summary>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
                     <div>
                         <label class="label" for="focus_keyword">Focus keyword</label>
@@ -135,7 +135,7 @@
         @if ($article)
             {{-- Alur terbit --}}
             <section class="card space-y-3">
-                <h2 class="font-semibold text-navy">Status &amp; persetujuan</h2>
+                <h2 class="font-bold text-ink">Status &amp; persetujuan</h2>
                 <p class="text-sm text-slate-600">
                     Penulis: {{ $article->author?->name ?? '—' }}
                     @if ($article->approver)<br>Disetujui: {{ $article->approver->name }}@endif
@@ -174,7 +174,7 @@
 
             {{-- Checklist SEO --}}
             <section class="card">
-                <h2 class="font-semibold text-navy">Checklist SEO</h2>
+                <h2 class="font-bold text-ink">Checklist SEO</h2>
                 <ul class="mt-3 space-y-1 text-sm">
                     @foreach ($checks as [$label, $ok])
                         <li class="flex gap-2"><span @class(['text-green-600' => $ok, 'text-slate-300' => ! $ok])>{{ $ok ? '✔' : '○' }}</span>{{ $label }}</li>
@@ -184,7 +184,7 @@
 
             {{-- Produk terkait --}}
             <section class="card space-y-3">
-                <h2 class="font-semibold text-navy">Produk di artikel ini</h2>
+                <h2 class="font-bold text-ink">Produk di artikel ini</h2>
                 <ul class="space-y-1 text-sm">
                     @forelse ($article->products as $p)
                         <li class="flex justify-between gap-2" wire:key="ap-{{ $p->id }}">
@@ -209,13 +209,13 @@
 
             {{-- Riwayat versi --}}
             <section class="card">
-                <h2 class="font-semibold text-navy">Riwayat versi</h2>
+                <h2 class="font-bold text-ink">Riwayat versi</h2>
                 <ul class="mt-3 max-h-64 space-y-1 overflow-y-auto text-sm">
                     @foreach ($article->versions as $v)
                         <li class="flex justify-between gap-2" wire:key="v-{{ $v->id }}">
                             <span>v{{ $v->version }} · {{ $v->created_at->timezone(config('syahara.timezone'))->format('d/m H:i') }} · {{ $v->author?->name ?? '—' }}</span>
                             @if ($canEdit && $v->version !== $article->version)
-                                <button wire:click="restoreVersion('{{ $v->id }}')" class="text-xs text-navy hover:underline">muat</button>
+                                <button wire:click="restoreVersion('{{ $v->id }}')" class="text-xs text-ink hover:underline">muat</button>
                             @endif
                         </li>
                     @endforeach

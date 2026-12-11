@@ -2,7 +2,7 @@
     <p>Punya pertanyaan, koreksi informasi produk, atau tawaran kerja sama? Silakan hubungi kami.</p>
     @php($email = \App\Models\SiteSetting::get('contact_email', config('syahara.contact_email')))
     @if ($email)
-        <p>Email: <a class="text-navy underline" href="mailto:{{ $email }}">{{ $email }}</a></p>
+        <p>Email: <a class="text-ink underline" href="mailto:{{ $email }}">{{ $email }}</a></p>
     @else
         <p class="text-slate-500">Alamat email kontak akan segera tersedia.</p>
     @endif
