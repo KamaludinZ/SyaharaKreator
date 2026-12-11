@@ -20,7 +20,7 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->create(['password' => 'rahasia-panjang-123']);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'rahasia-panjang-123'])
+        $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => $user->email, 'password' => 'rahasia-panjang-123'])
             ->assertRedirect(route('studio.dashboard'));
         $this->assertAuthenticatedAs($user);
 
@@ -32,7 +32,7 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('email');
+        $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
@@ -40,7 +40,7 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->inactive()->create(['password' => 'rahasia-panjang-123']);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'rahasia-panjang-123'])->assertSessionHasErrors('email');
+        $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => $user->email, 'password' => 'rahasia-panjang-123'])->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
@@ -49,10 +49,10 @@ class AuthTest extends TestCase
         $user = User::factory()->create();
 
         foreach (range(1, 5) as $i) {
-            $this->post('/login', ['email' => $user->email, 'password' => 'salah']);
+            $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => $user->email, 'password' => 'salah']);
         }
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('email');
+        $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('email');
         $this->assertStringContainsString('Terlalu banyak percobaan login', session('errors')->first('email'));
     }
 

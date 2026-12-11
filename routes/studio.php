@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Studio\BackupFileController;
 use App\Livewire\Studio;
 use Illuminate\Support\Facades\Route;
 
@@ -31,7 +32,14 @@ Route::prefix('studio')->name('studio.')->middleware(['auth', 'active'])->group(
     Route::middleware('can:manage-settings')->group(function () {
         Route::livewire('/analytics', Studio\Analytics::class)->name('analytics');
         Route::livewire('/pengaturan', Studio\Settings::class)->name('settings');
+        Route::livewire('/monitoring', Studio\SystemMonitor::class)->name('monitoring');
     });
 
-    Route::livewire('/pengguna', Studio\Users::class)->middleware('can:manage-users')->name('users');
+    Route::middleware('can:manage-users')->group(function () {
+        Route::livewire('/pengguna', Studio\Users::class)->name('users');
+        Route::livewire('/backup', Studio\Backups::class)->name('backups');
+        Route::get('/backup/{name}/unduh', [BackupFileController::class, 'download'])
+            ->where('name', 'syahara-backup-[0-9a-z-]+\.zip')->name('backups.download');
+        Route::post('/backup/unggah', [BackupFileController::class, 'upload'])->middleware('throttle:5,1')->name('backups.upload');
+    });
 });

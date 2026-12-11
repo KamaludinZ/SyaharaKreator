@@ -3,10 +3,12 @@
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\Redirect;
+use App\Models\SecurityEvent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -38,6 +40,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // new_path selalu path internal ("/..."), jadi tidak bisa mengalihkan ke situs lain.
             return redirect(url($redirect->new_path), $redirect->status_code);
+        });
+
+        // Catat setiap akses yang ditolak (403) untuk Monitoring Keamanan. Halaman error tetap tampil seperti biasa.
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
+            if ($e->getStatusCode() === 403) {
+                SecurityEvent::record(SecurityEvent::ACCESS_DENIED, $request, $request->user()?->email);
+            }
+
+            return null;
         });
 
         $exceptions->shouldRenderJsonWhen(

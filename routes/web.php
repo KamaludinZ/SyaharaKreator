@@ -33,6 +33,7 @@ Route::get('/ads.txt', [SeoController::class, 'adsTxt'])->name('ads-txt');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/login/captcha', [LoginController::class, 'captcha'])->middleware('throttle:30,1')->name('login.captcha');
 });
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 

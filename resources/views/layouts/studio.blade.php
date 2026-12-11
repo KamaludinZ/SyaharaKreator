@@ -27,6 +27,8 @@
             'store' => 'M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8.5h13V12',
             'chart' => 'M4 20h16M7 16.5v-5M12 16.5V7M17 16.5v-8',
             'gear' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l1.5-1-1.5-3-1.8.3-1.3-1.3L16.2 5l-3-1.5-1.2 1.4h-1.9L9 3.5 6 5l.3 1.8L5 8.1l-1.8-.3L2 10.5 3.5 12 2 13.5 3.2 16.2l1.8-.3 1.3 1.3L6 19l3 1.5 1.1-1.4h1.9l1.2 1.4 3-1.5-.3-1.8 1.3-1.3 1.8.3 1.5-3z',
+            'pulse' => 'M3 12h4l2.5-6 4 12 2.5-6H21',
+            'archive' => 'M3.5 4.5h17v4h-17zM5 8.5v11h14v-11M10 12.5h4',
             'users' => 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5',
         ];
         $groups = [
@@ -52,6 +54,8 @@
             ['Sistem', [
                 ['Analytics', 'studio.analytics', 'manage-settings', 'studio.analytics', 'chart'],
                 ['Pengaturan', 'studio.settings', 'manage-settings', 'studio.settings', 'gear'],
+                ['Monitoring', 'studio.monitoring', 'manage-settings', 'studio.monitoring', 'pulse'],
+                ['Backup & Restore', 'studio.backups', 'manage-users', 'studio.backups', 'archive'],
                 ['Pengguna', 'studio.users', 'manage-users', 'studio.users', 'users'],
             ]],
         ];

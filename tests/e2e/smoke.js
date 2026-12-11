@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 // Jalankan: php artisan serve --port=8098, lalu: node tests/e2e/smoke.js
 // Butuh data dari DemoSeeder + PerformanceSeeder (server uji, BUKAN production).
+// Captcha login tidak bisa dibaca robot: jalankan server uji dengan CAPTCHA_ENABLED=false.
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8098';
 const results = [];
 const STAMP = Date.now().toString(36);

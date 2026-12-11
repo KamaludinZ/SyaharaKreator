@@ -105,7 +105,7 @@ class ReviewFixesTest extends TestCase
         User::factory()->create(['email' => 'Owner@Syahara.ID', 'password' => 'rahasia-panjang-123']);
 
         $this->assertDatabaseHas('users', ['email' => 'owner@syahara.id']);
-        $this->post('/login', ['email' => 'OWNER@syahara.id', 'password' => 'rahasia-panjang-123'])
+        $this->withCaptcha()->post('/login', ['captcha' => 'TES23', 'email' => 'OWNER@syahara.id', 'password' => 'rahasia-panjang-123'])
             ->assertRedirect(route('studio.dashboard'));
     }
 
