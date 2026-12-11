@@ -41,3 +41,13 @@ Jika API menolak (misalnya karena Secret salah), pesan galatnya ditampilkan di k
 - Harga dicatat bersama **sumber** dan **tanggal cek (hari ini)**. Jika harga bervariasi, yang dicatat harga terendah dan Anda diberi tahu.
 - Rating, jumlah terjual, dan ulasan **tidak** diambil, supaya tidak ada angka yang cepat basi atau menyesatkan.
 - Hak pakai gambar tetap tanggung jawab Anda. Untuk gambar produk, sebaiknya unggah sendiri ke Media Library.
+
+## Barang sama, toko berbeda
+
+Satu produk bisa punya beberapa link affiliate, satu link per toko. Di kartu **"Link affiliate & toko"**, isi juga:
+
+- **Nama toko**. Jika memakai "Ambil data" lewat Shopee API, nama toko terisi otomatis.
+- **Label toko**: Shopee Mall, Official Store, Star+, atau Star. Pilih label **hanya jika terlihat di halaman toko**. Tanggal cek label dicatat otomatis dan tampil saat pembaca mengarahkan kursor ke label.
+- **Harga di toko ini** beserta tanggal ceknya.
+
+Jika ada lebih dari satu toko, halaman produk menampilkan daftar **"Pilihan toko"**. Daftar diurutkan dari harga termurah, dan toko dengan harga terendah ditandai "Harga tercatat terendah". Label toko tidak diisi otomatis dari API, karena arti kodenya belum bisa dipastikan. Tombol **Edit** di setiap link dipakai untuk memperbarui harga atau label.

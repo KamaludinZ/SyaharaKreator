@@ -4,6 +4,7 @@ namespace App\Livewire\Studio\Products;
 
 use App\Enums\ActiveStatus;
 use App\Enums\PublishStatus;
+use App\Enums\ShopBadge;
 use App\Enums\SourceType;
 use App\Livewire\Concerns\HasNotice;
 use App\Livewire\Concerns\RequiresCatalogAccess;
@@ -73,6 +74,17 @@ class Form extends Component
 
     public string $link_url = '';
 
+    public string $link_shop_name = '';
+
+    public string $link_shop_badge = '';
+
+    public string $link_price = '';
+
+    public string $link_price_checked_at = '';
+
+    /** Link yang sedang diedit (null = tambah link baru). */
+    public ?string $editing_link_id = null;
+
     // Isi otomatis dari link
     public string $import_url = '';
 
@@ -100,6 +112,7 @@ class Form extends Component
         }
 
         $this->price_checked_at = now(config('syahara.timezone'))->toDateString();
+        $this->link_price_checked_at = $this->price_checked_at;
         $this->link_program_id = AffiliateProgram::where('status', ActiveStatus::Active)->value('id');
     }
 
@@ -188,7 +201,7 @@ class Form extends Component
         $program = $this->programFor($affiliateUrl);
         $alreadyLinked = $this->product?->affiliateLinks()->where('affiliate_url', $affiliateUrl)->exists();
         $this->pending_link = $program && ! $alreadyLinked
-            ? ['program_id' => $program->id, 'program' => $program->name, 'url' => $affiliateUrl]
+            ? ['program_id' => $program->id, 'program' => $program->name, 'url' => $affiliateUrl, 'shop_name' => $result->shopName, 'price' => $result->price]
             : null;
 
         $this->import_report = [
@@ -262,9 +275,13 @@ class Form extends Component
 
         if ($this->pending_link && ($program = AffiliateProgram::find($this->pending_link['program_id']))
             && app(AffiliateUrlGuard::class)->isAllowed($this->pending_link['url'], $program)) {
+            $linkPrice = is_numeric($this->pending_link['price'] ?? null) ? $this->pending_link['price'] : null;
             $link = $this->product->affiliateLinks()->create([
                 'program_id' => $program->id,
                 'affiliate_url' => $this->pending_link['url'],
+                'shop_name' => filled($this->pending_link['shop_name'] ?? null) ? Str::limit($this->pending_link['shop_name'], 117) : null,
+                'price' => $linkPrice,
+                'price_checked_at' => $linkPrice !== null ? now() : null,
                 'status' => ActiveStatus::Active,
                 'checked_at' => now(),
             ]);
@@ -383,7 +400,15 @@ class Form extends Component
             'link_program_id' => ['required', 'exists:affiliate_programs,id'],
             'link_label' => ['nullable', 'string', 'max:100'],
             'link_url' => ['required', 'url:https', 'max:2048'],
-        ], attributes: ['link_program_id' => 'program', 'link_label' => 'label', 'link_url' => 'URL affiliate']);
+            'link_shop_name' => ['nullable', 'string', 'max:120'],
+            'link_shop_badge' => ['nullable', Rule::enum(ShopBadge::class)],
+            'link_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'link_price_checked_at' => ['required_with:link_price', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.now(config('syahara.timezone'))->toDateString()],
+        ], attributes: [
+            'link_program_id' => 'program', 'link_label' => 'label', 'link_url' => 'URL affiliate',
+            'link_shop_name' => 'nama toko', 'link_shop_badge' => 'label toko', 'link_price' => 'harga di toko ini',
+            'link_price_checked_at' => 'tanggal cek harga',
+        ]);
 
         $program = AffiliateProgram::findOrFail($this->link_program_id);
 
@@ -393,15 +418,55 @@ class Form extends Component
             return;
         }
 
-        $link = $this->product->affiliateLinks()->create([
+        $existing = $this->editing_link_id
+            ? AffiliateLink::where('product_id', $this->product->id)->findOrFail($this->editing_link_id)
+            : null;
+        $badge = $this->link_shop_badge ?: null;
+        $hasPrice = $this->link_price !== '';
+
+        $data = [
             'program_id' => $program->id,
             'label' => $this->link_label ?: null,
             'affiliate_url' => $this->link_url,
-            'status' => ActiveStatus::Active,
-            'checked_at' => now(),
-        ]);
-        ActivityLog::record('affiliate_link.created', $link);
-        $this->reset(['link_label', 'link_url']);
+            'shop_name' => trim($this->link_shop_name) ?: null,
+            'shop_badge' => $badge,
+            // Tanggal cek label toko diperbarui hanya jika labelnya berubah atau baru diisi.
+            'shop_checked_at' => $badge ? ($existing && $existing->shop_badge?->value === $badge ? $existing->shop_checked_at : now()) : null,
+            'price' => $hasPrice ? $this->link_price : null,
+            'price_checked_at' => $hasPrice ? Carbon::parse($this->link_price_checked_at.' 12:00', config('syahara.timezone'))->utc() : null,
+        ];
+
+        if ($existing) {
+            $existing->update($data);
+            ActivityLog::record('affiliate_link.updated', $existing);
+            $this->notify('Link diperbarui.');
+        } else {
+            $link = $this->product->affiliateLinks()->create($data + ['status' => ActiveStatus::Active, 'checked_at' => now()]);
+            ActivityLog::record('affiliate_link.created', $link);
+        }
+
+        $this->resetLinkForm();
+    }
+
+    public function editLink(string $id): void
+    {
+        $link = AffiliateLink::where('product_id', $this->product?->id)->findOrFail($id);
+
+        $this->editing_link_id = $link->id;
+        $this->link_program_id = $link->program_id;
+        $this->link_label = (string) $link->label;
+        $this->link_url = $link->affiliate_url;
+        $this->link_shop_name = (string) $link->shop_name;
+        $this->link_shop_badge = (string) $link->shop_badge?->value;
+        $this->link_price = $link->price === null ? '' : (string) (float) $link->price;
+        $this->link_price_checked_at = ($link->price_checked_at ?? now())->timezone(config('syahara.timezone'))->toDateString();
+        $this->resetErrorBag();
+    }
+
+    public function resetLinkForm(): void
+    {
+        $this->reset(['link_label', 'link_url', 'link_shop_name', 'link_shop_badge', 'link_price', 'editing_link_id']);
+        $this->link_price_checked_at = now(config('syahara.timezone'))->toDateString();
     }
 
     public function toggleLink(string $id, AffiliateLinkActivator $activator): void
@@ -424,6 +489,7 @@ class Form extends Component
             'statuses' => PublishStatus::cases(),
             'sourceTypes' => SourceType::cases(),
             'shopeeApi' => ProductLinkImporter::shopeeApiConfigured(),
+            'shopBadges' => ShopBadge::cases(),
         ])->title($this->product ? 'Edit: '.$this->product->name : 'Produk baru');
     }
 }
