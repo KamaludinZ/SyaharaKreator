@@ -1,5 +1,70 @@
 <div class="grid gap-6 xl:grid-cols-3">
     <x-studio-notice :message="$notice" :type="$noticeType" />
+    {{-- Isi otomatis dari link toko/affiliate --}}
+    <section class="card xl:col-span-3" x-data="{ manual: false }">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="font-bold text-ink">Isi otomatis dari link</h2>
+                <p class="mt-0.5 text-sm text-slate-600">Tempel link produk atau link affiliate (mis. <span class="font-mono text-xs">s.shopee.co.id/…</span>). Kolom yang masih kosong akan terisi. Tidak ada yang tersimpan sebelum Anda menekan <strong>Simpan produk</strong>.</p>
+            </div>
+            <span @class(['badge', 'bg-green-100 text-green-800' => $shopeeApi, 'bg-slate-200 text-slate-600' => ! $shopeeApi])>
+                {{ $shopeeApi ? 'Shopee API aktif' : 'Shopee API belum dipasang' }}
+            </span>
+        </div>
+        <form wire:submit="importFromLink" class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input wire:model="import_url" class="input flex-1" placeholder="https://s.shopee.co.id/…" aria-label="Link produk" inputmode="url">
+            <button class="btn-orange shrink-0" wire:loading.attr="disabled" wire:target="importFromLink">
+                <span wire:loading.remove wire:target="importFromLink">Ambil data</span>
+                <span wire:loading wire:target="importFromLink">Mengambil…</span>
+            </button>
+        </form>
+        @error('import_url')<p class="field-error">{{ $message }}</p>@enderror
+
+        @if ($import_report)
+            <div class="mt-4 space-y-2 rounded-xl border-2 border-dashed border-ink/30 bg-paper p-3 text-sm">
+                <p class="font-semibold text-ink">
+                    {{ $import_report['via'] === 'api' ? 'Data dari Shopee Affiliate API' : 'Data dari halaman toko' }}
+                    @if (! empty($import_report['shop']))<span class="font-normal text-slate-500">· toko {{ $import_report['shop'] }}</span>@endif
+                </p>
+                @if (! empty($import_report['filled']))
+                    <p>✓ Terisi: {{ implode(', ', $import_report['filled']) }}.</p>
+                @endif
+                @if (! empty($import_report['skipped']))
+                    <p class="text-slate-600">Tidak diubah (sudah terisi / perlu tindakan): {{ implode(', ', $import_report['skipped']) }}.</p>
+                @endif
+                @if ($pending_price)
+                    <p class="flex flex-wrap items-center gap-2">
+                        <span>💰 Harga <strong>Rp{{ number_format($pending_price['price'], 0, ',', '.') }}</strong> · sumber {{ $pending_price['source'] }} · dicek hari ini — akan dicatat saat disimpan.</span>
+                        <button type="button" wire:click="discardPending('price')" class="text-xs text-red-600 hover:underline">jangan catat</button>
+                    </p>
+                @endif
+                @if ($pending_link)
+                    <p class="flex flex-wrap items-center gap-2">
+                        <span>🔗 Link affiliate ({{ $pending_link['program'] }}) akan ditambahkan saat disimpan.</span>
+                        <button type="button" wire:click="discardPending('link')" class="text-xs text-red-600 hover:underline">jangan tambahkan</button>
+                    </p>
+                @endif
+                @foreach ($import_report['notes'] ?? [] as $note)
+                    <p class="text-amber-800">⚠ {{ $note }}</p>
+                @endforeach
+                @if (empty($import_report['filled']) && ! $pending_price)
+                    <p class="text-slate-600">Tidak ada data yang bisa diambil otomatis. Isi manual, atau tempel teks spesifikasi di bawah.</p>
+                @endif
+                <p class="text-xs text-slate-500">Periksa kembali semua isian. Jangan menambahkan klaim, rating, atau ulasan yang tidak ada sumbernya.</p>
+            </div>
+        @endif
+
+        <button type="button" @click="manual = ! manual" class="mt-3 text-sm font-semibold text-ink hover:underline" :aria-expanded="manual">
+            <span x-text="manual ? '− Tutup' : '+ Tempel teks spesifikasi dari halaman toko'"></span>
+        </button>
+        <form wire:submit="importSpecsFromText" x-show="manual" x-cloak class="mt-2 space-y-2">
+            <textarea wire:model="import_specs_text" rows="5" class="input font-mono text-xs" placeholder="Merek: Xiaomi&#10;Berat: 1,2 kg&#10;Garansi: 1 tahun"></textarea>
+            <p class="text-xs text-slate-500">Salin bagian "Spesifikasi" dari halaman toko lalu tempel di sini. Format: <span class="font-mono">Nama: Nilai</span> per baris, atau nama dan nilai bergantian per baris.</p>
+            @error('import_specs_text')<p class="field-error">{{ $message }}</p>@enderror
+            <button class="btn-ghost">Tambahkan ke spesifikasi</button>
+        </form>
+    </section>
+
     <form wire:submit="save" class="card space-y-4 xl:col-span-2">
         <div class="flex items-center justify-between">
             <h2 class="font-bold text-ink">Data produk</h2>
