@@ -49,3 +49,17 @@
     & code { @apply rounded bg-surface px-1 text-sm; }
     & img { @apply my-4 rounded-lg; }
 }
+
+/* Elemen Alpine yang belum siap tidak boleh berkedip tampil. */
+[x-cloak] { display: none !important; }
+
+/* Tabel di Studio: beri jarak antarkolom, judul kolom tidak terpotong,
+   dan di layar HP tabel digeser ke samping (bukan dipadatkan). */
+.card > table th,
+.card > table td { padding-right: 0.75rem; }
+.card > table th:last-child,
+.card > table td:last-child { padding-right: 0; }
+.card > table th { white-space: nowrap; }
+@media (max-width: 767px) {
+    .card > table { min-width: 640px; }
+}

@@ -1,9 +1,9 @@
 <div class="space-y-6">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         @foreach ($stats as $label => $value)
             <div class="card">
                 <p class="text-sm text-slate-500">{{ $label }}</p>
-                <p class="mt-1 text-3xl font-bold text-navy">{{ number_format($value, 0, ',', '.') }}</p>
+                <p class="mt-1 text-2xl font-bold text-navy sm:text-3xl">{{ number_format($value, 0, ',', '.') }}</p>
             </div>
         @endforeach
     </div>

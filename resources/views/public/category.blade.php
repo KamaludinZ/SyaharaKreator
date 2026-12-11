@@ -32,7 +32,7 @@
             <p class="mt-8 text-slate-500">Belum ada produk di kategori ini.</p>
         @else
             <form action="{{ route('compare') }}" method="get" x-data="{ n: 0 }">
-                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                     @foreach ($products as $product)
                         <div class="flex flex-col gap-2">
                             <x-product-card :product="$product" />

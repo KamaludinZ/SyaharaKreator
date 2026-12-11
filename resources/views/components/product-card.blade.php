@@ -7,11 +7,11 @@
             <div class="grid h-full place-items-center text-sm text-slate-400">Belum ada gambar</div>
         @endif
     </a>
-    <div class="flex flex-1 flex-col p-4">
+    <div class="flex flex-1 flex-col p-3 sm:p-4">
         @if ($product->publicCategory())
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-green">{{ $product->publicCategory()->name }}</p>
         @endif
-        <h3 class="mt-1 font-semibold text-slate-900">
+        <h3 class="mt-1 text-sm font-semibold text-slate-900 sm:text-base">
             <a href="{{ route('product.show', $product->slug) }}" class="hover:text-navy">{{ $product->name }}</a>
         </h3>
         @if ($product->summary)

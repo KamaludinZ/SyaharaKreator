@@ -20,13 +20,20 @@
         @if ($categories->isEmpty())
             <p class="mt-4 text-slate-500">Kategori akan segera hadir.</p>
         @else
-            <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div x-data="{ semua: false }">
+            <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                 @foreach ($categories as $category)
-                    <a href="{{ route('category.show', $category->slug) }}" class="rounded-xl border border-slate-200 bg-surface p-4 transition hover:border-navy">
+                    <a href="{{ route('category.show', $category->slug) }}" @if ($loop->index >= 8) x-show="semua" x-cloak @endif class="rounded-xl border border-slate-200 bg-surface p-4 transition hover:border-navy">
                         <p class="font-semibold text-navy">{{ $category->name }}</p>
                         <p class="mt-1 text-xs text-slate-500">{{ $category->published_products_count }} produk</p>
                     </a>
                 @endforeach
+            </div>
+            @if ($categories->count() > 8)
+                <button type="button" x-show="!semua" @click="semua = true" class="btn-ghost mt-4 w-full sm:w-auto">
+                    Tampilkan semua kategori ({{ $categories->count() }})
+                </button>
+            @endif
             </div>
         @endif
     </section>
@@ -50,7 +57,7 @@
         @if ($products->isEmpty())
             <p class="mt-4 text-slate-500">Belum ada produk yang diterbitkan.</p>
         @else
-            <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                 @foreach ($products as $product)
                     <x-product-card :product="$product" />
                 @endforeach
