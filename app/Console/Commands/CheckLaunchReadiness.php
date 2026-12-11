@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Modules\AI\AiProviderFactory;
+use App\Modules\Security\Captcha;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -37,6 +38,8 @@ class CheckLaunchReadiness extends Command
         $this->check(! config('app.debug'), 'APP_DEBUG = false', 'APP_DEBUG masih true — detail error bisa terlihat publik.');
         $this->check(str_starts_with((string) config('app.url'), 'https://'), 'APP_URL memakai https', 'APP_URL belum https://.');
         $this->check(! empty(config('app.key')), 'APP_KEY terisi', 'APP_KEY kosong. Jalankan php artisan key:generate.');
+        $this->check(Captcha::enabled(), 'Captcha login aktif', 'Captcha login mati (CAPTCHA_ENABLED=false atau ekstensi GD belum ada).');
+        $this->check(! User::where('email', 'like', '%@example.test')->where('status', 'active')->exists(), 'Tidak ada akun contoh aktif', 'Masih ada akun contoh @example.test yang aktif. Nonaktifkan sebelum online.');
         $this->check(config('queue.default') !== 'sync', 'Queue memakai worker ('.config('queue.default').')', 'QUEUE_CONNECTION=sync — proses AI akan membuat halaman lambat.', warn: true);
 
         try {

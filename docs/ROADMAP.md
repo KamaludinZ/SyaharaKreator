@@ -99,6 +99,15 @@ Mengacu pada bagian 15 di `PERENCANAAN.md`.
 - **Analytics**: tabel perbandingan per program affiliate (link aktif, klik, komisi pending & dikonfirmasi).
 - Sengaja **tidak** dibangun: mode SaaS/langganan multi-pengguna. Ini keputusan bisnis pemilik dan butuh pembayaran.
 
+## Tambahan 11 Des 2026 — keamanan & operasional
+
+- Identitas visual khas mengikuti logo maskot (lihat `docs/DESAIN.md`).
+- **Captcha** gambar di halaman login (dibuat sendiri di server, tanpa layanan luar), sekali pakai, berlaku 5 menit.
+- **Monitoring** (`/studio/monitoring`): kondisi aplikasi (database, cache, antrean, penjadwal, error log) dan server (disk, RAM, CPU),
+  serta keamanan (pemeriksaan konfigurasi + catatan login gagal, captcha salah, akses ditolak; disimpan 90 hari).
+- **Backup & Restore** (`/studio/backup`, hanya owner): database + file media dalam satu .zip, backup otomatis harian 02.30 WIB,
+  unduh/unggah, pemulihan dengan konfirmasi + password + backup pengaman otomatis. Perintah: `syahara:backup`, `syahara:pulihkan`.
+
 ## Hasil code review PR pertama (10 Des 2026)
 
 10 temuan diperbaiki, masing-masing dengan tes: pesan sukses/gagal di Studio kini langsung tampil; link affiliate yang domainnya

@@ -83,6 +83,17 @@ Untuk AI, isi `ANTHROPIC_API_KEY` dan/atau `OPENAI_API_KEY` di `.env`, lalu jala
 3. Pengguna: buat akun editor baru, ubah perannya, nonaktifkan → akun itu tidak bisa masuk lagi.
    Coba nonaktifkan akun sendiri atau menurunkan owner terakhir → ditolak.
 
+## G2. Captcha, Monitoring, Backup & Restore
+
+1. Buka `/login`: harus ada gambar kode captcha. Tekan tombol ↻ untuk mengganti kode. Kode salah → muncul pesan, login ditolak.
+2. Studio → Monitoring (owner/admin): tab **Kondisi sistem** menampilkan database, cache, antrean, penjadwal, disk, RAM, CPU.
+   Tab **Keamanan** menampilkan pemeriksaan konfigurasi dan kejadian (login gagal, captcha salah, akses ditolak).
+3. Login sebagai editor lalu buka `/studio/monitoring` → harus ditolak (403) dan tercatat di tab Keamanan.
+4. Studio → Backup & Restore (hanya owner): tekan "Buat backup sekarang" → tunggu status "Selesai" → file muncul di daftar → coba Unduh.
+5. Uji pemulihan **di server uji, bukan server utama**: ubah satu produk → Pulihkan backup tadi (ketik PULIHKAN + password) → produk kembali seperti semula.
+   Sistem otomatis membuat backup "pengaman" sebelum memulihkan.
+6. Dari terminal: `php artisan syahara:backup` dan `php artisan syahara:pulihkan <nama-file>` (bila halaman web tidak bisa dibuka).
+
 ## H. Sebelum peluncuran
 
 Jalankan `php artisan syahara:cek-kesiapan` dan ikuti [`CHECKLIST-PELUNCURAN.md`](CHECKLIST-PELUNCURAN.md).
