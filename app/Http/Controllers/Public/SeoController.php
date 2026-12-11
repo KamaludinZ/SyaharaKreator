@@ -32,6 +32,16 @@ class SeoController extends Controller
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
+    /** RSS: 30 artikel terbaru, untuk pembaca RSS & layanan berbagi otomatis. */
+    public function feed(): Response
+    {
+        $articles = Article::live()->whereDoesntHave('seo', fn ($q) => $q->where('noindex', true))
+            ->latest('published_at')->limit(30)->get(['id', 'title', 'slug', 'excerpt', 'type', 'published_at', 'updated_at']);
+
+        return response()->view('public.feed', ['articles' => $articles])
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
+    }
+
     public function robots(): Response
     {
         $lines = app()->isProduction()

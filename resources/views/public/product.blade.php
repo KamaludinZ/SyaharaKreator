@@ -1,7 +1,25 @@
 @php($category = $product->publicCategory())
 <x-layouts.public :title="$product->name" :description="$product->summary ?: 'Informasi dan spesifikasi '.$product->name.'.'"
-    :canonical="route('product.show', $product->slug)" og-type="product" :og-image="$product->image_url">
+    :canonical="route('product.show', $product->slug)" og-type="product" :og-image="$product->image_url ?: route('og.product', $product->slug)">
     <x-slot:head>
+        @php($price = $product->latestPrice)
+        {{-- Data terstruktur produk: hanya data nyata dari katalog (tanpa rating/ulasan karangan). --}}
+        <script type="application/ld+json">{!! json_encode(array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->name,
+            'description' => $product->summary,
+            'image' => $product->image_url ?: route('og.product', $product->slug),
+            'brand' => $product->brand ? ['@type' => 'Brand', 'name' => $product->brand->name] : null,
+            'category' => $category?->name,
+            'url' => route('product.show', $product->slug),
+            'offers' => $price ? [
+                '@type' => 'Offer',
+                'price' => number_format((float) $price->price, 0, '.', ''),
+                'priceCurrency' => $price->currency ?? 'IDR',
+                'url' => route('product.show', $product->slug),
+            ] : null,
+        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         <script type="application/ld+json">{!! json_encode([
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
@@ -66,6 +84,7 @@
                         <x-affiliate-disclosure />
                     </div>
                 @endif
+                <x-share-buttons :url="route('product.show', $product->slug)" :title="$product->name" class="mt-6" />
             </div>
         </div>
 
