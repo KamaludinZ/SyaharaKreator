@@ -1,0 +1,9 @@
+# Tambahan HANYA untuk uji di komputer sendiri (bukan untuk Coolify):
+#   1. Buat file .env berisi APP_KEY, APP_URL=http://localhost:8080, DB_PASSWORD, REDIS_PASSWORD,
+#      APP_ENV=local dan SESSION_SECURE_COOKIE=false.
+#   2. docker compose -f compose.yaml -f compose.local.yaml up --build
+#   3. Buka http://localhost:8080
+services:
+  app:
+    ports:
+      - "127.0.0.1:8080:8080"

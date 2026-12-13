@@ -20,7 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['active' => EnsureActiveUser::class]);
         $middleware->redirectUsersTo(fn () => route('studio.dashboard'));
-        $middleware->trustProxies(at: '*');
+        // Aplikasi hanya bisa dicapai lewat proxy Coolify (Traefik/Caddy) karena compose tidak membuka port ke host,
+        // jadi '*' aman. Bisa dipersempit dengan TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12 (dipisah koma).
+        $proxies = (string) env('TRUSTED_PROXIES', '*');
+        $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

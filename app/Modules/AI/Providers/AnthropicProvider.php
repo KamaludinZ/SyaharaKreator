@@ -26,13 +26,16 @@ class AnthropicProvider implements AiProvider
             throw new AiProviderException('ANTHROPIC_API_KEY belum diisi di .env server.');
         }
 
+        // Klien HTTP tiruan hanya dipakai saat pengujian. SDK 1.20+ menolak opsi `timeout`
+        // bila klien HTTP diberikan sendiri, jadi timeout hanya diisi untuk klien bawaan SDK.
+        $transporter = $this->config['transporter'] ?? null;
+
         $client = new Client(
             apiKey: $this->config['api_key'],
             requestOptions: array_filter([
-                'timeout' => (float) config('ai.timeout_seconds'),
+                'timeout' => $transporter ? null : (float) config('ai.timeout_seconds'),
                 'maxRetries' => (int) config('ai.max_retries'),
-                // Hanya untuk pengujian (klien HTTP tiruan).
-                'transporter' => $this->config['transporter'] ?? null,
+                'transporter' => $transporter,
             ], fn ($v) => $v !== null),
         );
 

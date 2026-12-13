@@ -41,19 +41,22 @@ Fitur AI berjalan lewat antrean, jadi jalankan juga `php artisan queue:work` di 
 
 - [`docs/PANDUAN-UJI-MANUAL.md`](docs/PANDUAN-UJI-MANUAL.md) — langkah mencoba semua fitur.
 - [`docs/CHECKLIST-PELUNCURAN.md`](docs/CHECKLIST-PELUNCURAN.md) — daftar periksa sebelum go-live (+ `php artisan syahara:cek-kesiapan`).
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — deploy ke Hostinger VPS + Coolify, backup & restore.
+- [`docs/DEPLOY-COOLIFY.md`](docs/DEPLOY-COOLIFY.md) — **panduan deploy ke Coolify langkah demi langkah**, redeploy aman, backup.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — persiapan VPS & backup/restore manual.
+- [`docs/LAPORAN-KEAMANAN.md`](docs/LAPORAN-KEAMANAN.md) — hasil audit keamanan & paket (CVE).
 - [`docs/LAPORAN-VERIFIKASI.md`](docs/LAPORAN-VERIFIKASI.md) — hasil uji keamanan, kinerja, ketahanan, dan browser.
 
 ## Menjalankan dengan Docker
 
 ```bash
-cp .env.example .env   # isi APP_KEY dan DB_PASSWORD
-docker compose up -d --build
+# Uji di komputer sendiri. Buat .env berisi APP_KEY, APP_URL=http://localhost:8080,
+# DB_PASSWORD, REDIS_PASSWORD, APP_ENV=local, SESSION_SECURE_COOKIE=false
+docker compose -f compose.yaml -f compose.local.yaml up -d --build
 docker compose exec app php artisan db:seed --force
 docker compose exec app php artisan syahara:buat-user
 ```
 
-Panduan deploy ke Hostinger VPS + Coolify: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Deploy ke server (Coolify): ikuti [`docs/DEPLOY-COOLIFY.md`](docs/DEPLOY-COOLIFY.md).
 
 ## Tes
 
