@@ -18,6 +18,10 @@ class SecurityHeaders
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
+            // CSP dasar yang aman untuk Livewire/Alpine: tidak membatasi script, tetapi menutup
+            // clickjacking, plugin (<object>), pembajakan <base>, dan pengiriman form ke situs lain.
+            'Content-Security-Policy' => "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+            'X-Permitted-Cross-Domain-Policies' => 'none',
         ];
 
         // HSTS hanya di production lewat HTTPS (Coolify/Traefik meneruskan X-Forwarded-Proto).

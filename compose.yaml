@@ -1,81 +1,159 @@
-# Compose untuk menjalankan SYAHARA KREATOR dengan Docker (lokal / staging).
-# Di Coolify: pilih build pack "Docker Compose", lalu isi variabel rahasia
-# (APP_KEY, DB_PASSWORD, dll.) di menu Environment Variables Coolify.
-# Database & Redis TIDAK dibuka ke internet (tidak ada "ports").
+# SYAHARA KREATOR untuk Coolify (build pack "Docker Compose").
+#
+# Panduan lengkap langkah demi langkah: docs/DEPLOY-COOLIFY.md
+#
+# - Variabel bertanda ${NAMA:?} WAJIB diisi di menu "Environment Variables" Coolify; deploy ditolak bila kosong.
+# - Variabel ${NAMA:-nilai} punya nilai bawaan yang aman dan boleh diubah di Coolify.
+# - Tidak ada "ports": aplikasi hanya bisa dicapai lewat domain di Coolify (HTTPS), database & Redis tertutup dari internet.
+# - Data penting disimpan di volume (postgres-data, app-storage, redis-data) sehingga AMAN saat redeploy.
+#   JANGAN menghapus volume ini di Coolify kecuali Anda memang ingin menghapus semua data.
+#
+# Uji di komputer sendiri: docker compose -f compose.yaml -f compose.local.yaml up --build
 
-x-app: &app
-  build: .
-  image: syahara-kreator:latest
-  restart: unless-stopped
-  env_file: .env
-  volumes:
-    # File unggahan (Media Library) harus disimpan di luar container.
-    - app-storage:/var/www/html/storage/app
-  depends_on:
-    postgres:
-      condition: service_healthy
-    redis:
-      condition: service_started
+x-app-env: &app-env
+  APP_NAME: ${APP_NAME:-SYAHARA KREATOR}
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY:?}
+  APP_URL: ${APP_URL:?}
+  APP_LOCALE: id
+  APP_FALLBACK_LOCALE: en
+  APP_FAKER_LOCALE: id_ID
+  LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+  LOG_LEVEL: ${LOG_LEVEL:-warning}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
 
-x-env: &env
   DB_CONNECTION: pgsql
   DB_HOST: postgres
   DB_PORT: 5432
+  DB_DATABASE: ${DB_DATABASE:-syahara_kreator}
+  DB_USERNAME: ${DB_USERNAME:-syahara}
+  DB_PASSWORD: ${DB_PASSWORD:?}
+
+  REDIS_CLIENT: phpredis
   REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?}
   CACHE_STORE: redis
   QUEUE_CONNECTION: redis
   # Job AI bisa berjalan beberapa menit; harus lebih besar dari timeout job AI.
   REDIS_QUEUE_RETRY_AFTER: 1000
   SESSION_DRIVER: redis
+  SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+  MAIL_FROM_NAME: ${APP_NAME:-SYAHARA KREATOR}
+
+  SYAHARA_CONTACT_EMAIL: ${SYAHARA_CONTACT_EMAIL:-}
+  SYAHARA_TIMEZONE: ${SYAHARA_TIMEZONE:-Asia/Jakarta}
+  CAPTCHA_ENABLED: "true"
+  BACKUP_KEEP: ${BACKUP_KEEP:-7}
+
+  # --- AI & Shopee (boleh kosong dulu; fitur terkait nonaktif sampai diisi) ---
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  AI_DEFAULT_PROVIDER: ${AI_DEFAULT_PROVIDER:-anthropic}
+  AI_MONTHLY_BUDGET_IDR: ${AI_MONTHLY_BUDGET_IDR:-200000}
+  AI_USD_TO_IDR: ${AI_USD_TO_IDR:-16500}
+  SHOPEE_AFFILIATE_APP_ID: ${SHOPEE_AFFILIATE_APP_ID:-}
+  SHOPEE_AFFILIATE_SECRET: ${SHOPEE_AFFILIATE_SECRET:-}
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  volumes:
+    # File unggahan (Media Library) dan file backup disimpan di luar container.
+    - app-storage:/var/www/html/storage/app
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
 
 services:
   app:
     <<: *app
     environment:
-      <<: *env
+      <<: *app-env
       CONTAINER_ROLE: app
-    ports:
-      - "8080:8080"
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      BACKUP_BEFORE_MIGRATE: ${BACKUP_BEFORE_MIGRATE:-true}
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/up >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
 
   worker:
     <<: *app
     environment:
-      <<: *env
+      <<: *app-env
       CONTAINER_ROLE: worker
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=990", "--max-time=3600"]
+    # Beri waktu job yang sedang berjalan untuk selesai saat redeploy.
+    stop_grace_period: 60s
+    depends_on:
+      app:
+        condition: service_healthy
     healthcheck:
       disable: true
 
   scheduler:
     <<: *app
     environment:
-      <<: *env
+      <<: *app-env
       CONTAINER_ROLE: scheduler
     command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
     healthcheck:
       disable: true
 
   postgres:
-    image: postgres:16-alpine
+    # Versi mayor PostgreSQL TIDAK boleh diganti sembarangan (data lama tidak terbaca). Lihat panduan.
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-syahara_kreator}
       POSTGRES_USER: ${DB_USERNAME:-syahara}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # PostgreSQL 18 menyimpan data di /var/lib/postgresql/18/docker (di dalam volume ini).
+      - postgres-data:/var/lib/postgresql
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-syahara}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
     volumes:
       - redis-data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
 volumes:
   app-storage:

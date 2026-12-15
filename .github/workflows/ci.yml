@@ -64,3 +64,66 @@ jobs:
 
       - name: Tests
         run: php artisan test
+
+  # Membangun image Docker production dan mengujinya seperti di Coolify:
+  # menyala sehat, berjalan sebagai non-root, dan data tetap ada setelah "redeploy".
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan variabel uji
+        run: |
+          {
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "APP_URL=http://localhost:8080"
+            echo "APP_ENV=production"
+            echo "SESSION_SECURE_COOKIE=false"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+
+      - name: Build & jalankan
+        run: docker compose -p syahara -f compose.yaml -f compose.local.yaml up -d --build --wait --wait-timeout 300
+
+      - name: Cek kesehatan & keamanan dasar
+        run: |
+          curl -fsS http://127.0.0.1:8080/up > /dev/null
+          curl -fsS http://127.0.0.1:8080/ > /dev/null
+          curl -fsSI http://127.0.0.1:8080/ | grep -i "content-security-policy"
+          # Semua proses aplikasi tidak boleh berjalan sebagai root.
+          for s in app worker scheduler; do
+            uid=$(docker compose -p syahara exec -T $s id -u)
+            echo "$s uid=$uid"; test "$uid" != "0"
+          done
+          # File .env / dotfiles tidak boleh bisa diunduh.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/.env)" != "200"
+          # Pengaman production: container harus menolak menyala bila APP_DEBUG=true.
+          if docker compose -p syahara run --rm --no-deps -e APP_DEBUG=true app true; then
+            echo "APP_DEBUG=true seharusnya ditolak"; exit 1
+          fi
+
+      - name: Uji redeploy tidak menghapus data
+        run: |
+          psql() { docker compose -p syahara exec -T postgres psql -U syahara -d syahara_kreator -tAc "$1"; }
+          psql "insert into categories (id, name, slug, created_at, updated_at) values ('01JABCDEFGHJKMNPQRSTVWXYZ0', 'Uji Redeploy', 'uji-redeploy', now(), now())"
+          docker compose -p syahara exec -T app sh -c 'echo uji > storage/app/public/uji-redeploy.txt'
+          docker compose -p syahara -f compose.yaml -f compose.local.yaml down
+          docker compose -p syahara -f compose.yaml -f compose.local.yaml up -d --wait --wait-timeout 300
+          test "$(psql "select count(*) from categories where slug = 'uji-redeploy'")" = "1"
+          curl -fsS http://127.0.0.1:8080/storage/uji-redeploy.txt | grep -q uji
+          curl -fsS http://127.0.0.1:8080/kategori/uji-redeploy > /dev/null
+
+      - name: Log container (bila gagal)
+        if: failure()
+        run: docker compose -p syahara logs --no-color --tail=200
+
+      # Catatan keamanan: tag trivy-action 0.0.1-0.34.2 pernah dibajak (GHSA-69fq-xp46-6x23, Maret 2026).
+      # 0.35.0 dinyatakan aman. Workflow ini hanya punya izin baca dan tidak memakai secret.
+      - name: Pindai CVE pada image (Trivy)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: syahara-app:latest
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'

@@ -4,6 +4,12 @@ node_modules
 vendor
 public/build
 public/hot
+public/storage
+bootstrap/cache/*.php
+storage/app/public/*
+storage/app/private/*
+!storage/app/public/.gitignore
+!storage/app/private/.gitignore
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
@@ -11,5 +17,8 @@ storage/framework/views/*
 .env
 .env.*
 !.env.example
+compose*.yaml
+docker-compose*.yml
 tests
+docs
 *.log

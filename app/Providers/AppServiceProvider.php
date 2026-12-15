@@ -8,7 +8,10 @@ use App\Models\Article;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Paginator::useTailwind();
+
+        // Health check /up (dipakai Docker & Coolify) juga memastikan database bisa dihubungi.
+        // Jika gagal, /up membalas 500 sehingga container ditandai tidak sehat.
+        Event::listen(DiagnosingHealth::class, fn () => DB::select('select 1'));
 
         // Jalankan juga pada setiap aksi Livewire, bukan hanya saat halaman dibuka.
         Livewire::addPersistentMiddleware([EnsureActiveUser::class]);
