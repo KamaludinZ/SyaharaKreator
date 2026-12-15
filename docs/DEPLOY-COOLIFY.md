@@ -98,6 +98,17 @@ Di halaman aplikasi, pada service **app**, isi kolom **Domains**. Port container
 
 Service `worker`, `scheduler`, `postgres`, `redis` **tidak** diberi domain.
 
+### Jika DNS memakai Cloudflare
+
+1. Di Cloudflare → **DNS**: `A` `syahara.my.id` → IP VPS, dan `CNAME` `www` → `syahara.my.id`.
+   Biarkan **DNS only (awan abu-abu)** sampai deploy pertama berhasil dan HTTPS dari Coolify aktif.
+2. Cek DNS sudah aktif dari Terminal server Coolify: `getent hosts syahara.my.id` harus menampilkan IP VPS.
+3. Domains service `app`: `https://syahara.my.id:8080,https://www.syahara.my.id:8080` (dipisah koma).
+   Di pengaturan aplikasi, atur **Direction** ke *Redirect to non-www* agar `www` dialihkan ke alamat utama.
+4. **(opsional, setelah HTTPS jalan)** Ubah ke **Proxied (awan oranye)** untuk perlindungan Cloudflare.
+   Wajib: Cloudflare → **SSL/TLS → Overview** = **Full (strict)**. Mode *Flexible* membuat situs berputar-putar
+   (*too many redirects*).
+
 ## Langkah 5: Deploy pertama
 
 1. Klik **Deploy**. Build pertama bisa 5–10 menit.
