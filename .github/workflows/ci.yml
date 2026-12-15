@@ -121,7 +121,7 @@ jobs:
       # Catatan keamanan: tag trivy-action 0.0.1-0.34.2 pernah dibajak (GHSA-69fq-xp46-6x23, Maret 2026).
       # 0.35.0 dinyatakan aman. Workflow ini hanya punya izin baca dan tidak memakai secret.
       - name: Pindai CVE pada image (Trivy)
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: syahara-app:latest
           severity: CRITICAL,HIGH
