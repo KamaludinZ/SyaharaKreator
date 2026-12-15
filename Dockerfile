@@ -7,7 +7,7 @@
 ARG PHP_VERSION=8.4
 
 # ---- 1. Build aset front-end (Tailwind/Vite) ----
-FROM node:24-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
